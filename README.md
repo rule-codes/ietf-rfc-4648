@@ -1,6 +1,6 @@
 # ietf-rfc-4648
 
-Use this package when you need to turn bytes or integers into Base64, Base64url, Base32, Base32hex or hexadecimal text, or read such text back. Start from `IETF.RFC.`4648`.Base64`, `IETF.RFC.`4648`.Base64.URL`, `IETF.RFC.`4648`.Base32`, `IETF.RFC.`4648`.Base32.Hex` or `IETF.RFC.`4648`.Base16`. The `RFC 4648 Foundation` product adds the same encodings to `Data`.
+Use this package when you need to turn bytes or integers into Base64, Base64url, Base32, Base32hex or hexadecimal text, or read such text back. Start from `IETF.RFC.`4648`.Base64`, `IETF.RFC.`4648`.Base64.URL`, `IETF.RFC.`4648`.Base32`, `IETF.RFC.`4648`.Base32.Hex` or `IETF.RFC.`4648`.Base16`. The `IETF RFC 4648 Foundation Integration` product adds the same encodings to `Data`.
 
 ## Laws
 

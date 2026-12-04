@@ -11,8 +11,11 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 4648", targets: ["RFC 4648"]),
-        .library(name: "RFC 4648 Foundation", targets: ["RFC 4648 Foundation"]),
+        .library(name: "IETF RFC 4648", targets: ["IETF RFC 4648"]),
+        .library(
+            name: "IETF RFC 4648 Foundation Integration",
+            targets: ["IETF RFC 4648 Foundation Integration"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -31,7 +34,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 4648",
+            name: "IETF RFC 4648",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(
@@ -46,9 +49,9 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 4648 Foundation",
+            name: "IETF RFC 4648 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 4648"),
+                .target(name: "IETF RFC 4648"),
                 .product(
                     name: "Standard Library Extensions",
                     package: "standard-library-extensions"
@@ -56,15 +59,16 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 4648 Tests",
+            name: "IETF RFC 4648 Tests",
             dependencies: [
-                .target(name: "RFC 4648")
+                .target(name: "IETF RFC 4648")
             ]
         ),
         .testTarget(
-            name: "RFC 4648 Foundation Tests",
+            name: "IETF RFC 4648 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 4648 Foundation")
+                .target(name: "IETF RFC 4648"),
+                .target(name: "IETF RFC 4648 Foundation Integration"),
             ]
         ),
     ],
