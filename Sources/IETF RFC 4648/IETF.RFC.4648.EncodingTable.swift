@@ -13,14 +13,14 @@ extension IETF.RFC.`4648` {
             self.decode = decode
         }
 
-        public init(encode: [ASCII.Code], `case`: Sensitivity = .sensitive) {
+        public init(encode: [ASCII.Code], `case`: Sensitivity = .matched) {
             self.encode = encode
             var decodeTable = [UInt8?](repeating: nil, count: 256)
             for (index, char) in encode.enumerated() {
                 let raw = char.underlying
                 decodeTable[Int(raw)] = UInt8(index)
 
-                if `case` == .insensitive {
+                if `case` == .ignored {
                     if raw >= 0x41, raw <= 0x5A {
                         decodeTable[Int(raw + 32)] = UInt8(index)
                     } else if raw >= 0x61, raw <= 0x7A {
@@ -29,6 +29,11 @@ extension IETF.RFC.`4648` {
                 }
             }
             decode = decodeTable
+        }
+
+        @available(*, deprecated, message: "rewrite: EncodingTable.init(encode: $0, case: $1 ? .ignored : .matched)")
+        public init(encode: [ASCII.Code], caseInsensitive: Bool) {
+            self.init(encode: encode, case: caseInsensitive ? .ignored : .matched)
         }
     }
 }

@@ -27,8 +27,20 @@ extension IETF.RFC.`4648`.Base16.SpanWrapper {
         }
     }
 
+    @available(*, deprecated, message: "rewrite: encoded(case: $0 ? .upper : .lower)")
+    @inlinable
+    public func encoded(uppercase: Bool) -> String {
+        encoded(case: uppercase ? .upper : .lower)
+    }
+
     @inlinable
     public func callAsFunction(`case`: ASCII.Case = .lower) -> String {
         encoded(case: `case`)
+    }
+
+    @available(*, deprecated, message: "rewrite: callAsFunction(case: $0 ? .upper : .lower)")
+    @inlinable
+    public func callAsFunction(uppercase: Bool) -> String {
+        callAsFunction(case: uppercase ? .upper : .lower)
     }
 }

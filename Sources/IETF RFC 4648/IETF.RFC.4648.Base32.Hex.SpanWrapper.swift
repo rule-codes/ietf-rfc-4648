@@ -26,4 +26,10 @@ extension IETF.RFC.`4648`.Base32.Hex.SpanWrapper {
             )
         }
     }
+
+    @available(*, deprecated, message: "rewrite: encoded(padding: $0 ? .included : .omitted)")
+    @inlinable
+    public func encoded(padding: Bool) -> String {
+        encoded(padding: padding ? .included : .omitted)
+    }
 }

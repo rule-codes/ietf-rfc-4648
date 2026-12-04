@@ -34,6 +34,16 @@ extension IETF.RFC.`4648`.Base64 {
         IETF.RFC.`4648`.encodeBase64(bytes, into: &buffer, table: encodingTable.encode, padding: padding)
     }
 
+    @available(*, deprecated, message: "rewrite: encode($0, into: $1, padding: $2 ? .included : .omitted)")
+    @inlinable
+    public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
+        _ bytes: Bytes,
+        into buffer: inout Buffer,
+        padding: Bool
+    ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
+        encode(bytes, into: &buffer, padding: padding ? .included : .omitted)
+    }
+
     @inlinable
     public static func encode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
@@ -43,6 +53,15 @@ extension IETF.RFC.`4648`.Base64 {
         result.reserveCapacity(((bytes.count + 2) / 3) * 4)
         encode(bytes, into: &result, padding: padding)
         return result
+    }
+
+    @available(*, deprecated, message: "rewrite: encode($0, padding: $1 ? .included : .omitted)")
+    @inlinable
+    public static func encode<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        padding: Bool
+    ) -> [ASCII.Code] where Bytes.Element == Byte {
+        encode(bytes, padding: padding ? .included : .omitted)
     }
 }
 
@@ -120,15 +139,36 @@ extension IETF.RFC.`4648`.Base64.Wrapper where Wrapped: Swift::Collection, Wrapp
         IETF.RFC.`4648`.Base64.encode(wrapped, into: &buffer, padding: padding)
     }
 
+    @available(*, deprecated, message: "rewrite: encode(into: $0, padding: $1 ? .included : .omitted)")
+    @inlinable
+    public func encode<Buffer: RangeReplaceableCollection>(
+        into buffer: inout Buffer,
+        padding: Bool
+    ) where Buffer.Element == ASCII.Code {
+        encode(into: &buffer, padding: padding ? .included : .omitted)
+    }
+
     @inlinable
     public func encoded(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         let codes: [ASCII.Code] = IETF.RFC.`4648`.Base64.encode(wrapped, padding: padding)
         return String(decoding: codes.map({ $0.underlying }), as: UTF8.self)
     }
 
+    @available(*, deprecated, message: "rewrite: encoded(padding: $0 ? .included : .omitted)")
+    @inlinable
+    public func encoded(padding: Bool) -> String {
+        encoded(padding: padding ? .included : .omitted)
+    }
+
     @inlinable
     public func callAsFunction(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         encoded(padding: padding)
+    }
+
+    @available(*, deprecated, message: "rewrite: callAsFunction(padding: $0 ? .included : .omitted)")
+    @inlinable
+    public func callAsFunction(padding: Bool) -> String {
+        callAsFunction(padding: padding ? .included : .omitted)
     }
 }
 

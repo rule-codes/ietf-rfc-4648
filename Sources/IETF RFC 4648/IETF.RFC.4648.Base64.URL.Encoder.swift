@@ -20,11 +20,26 @@ extension IETF.RFC.`4648`.Base64.URL.Encoder {
         return String(decoding: codes.map({ $0.underlying }), as: UTF8.self)
     }
 
+    @available(*, deprecated, message: "rewrite: callAsFunction($0, padding: $1 ? .included : .omitted)")
+    @inlinable
+    public func callAsFunction<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        padding: Bool
+    ) -> String where Bytes.Element == Byte {
+        callAsFunction(bytes, padding: padding ? .included : .omitted)
+    }
+
     @inlinable
     public func callAsFunction<T: FixedWidthInteger>(
         _ value: T,
         padding: IETF.RFC.`4648`.Padding = .omitted
     ) -> String {
         callAsFunction(value.bytes(endianness: .big), padding: padding)
+    }
+
+    @available(*, deprecated, message: "rewrite: callAsFunction($0, padding: $1 ? .included : .omitted)")
+    @inlinable
+    public func callAsFunction<T: FixedWidthInteger>(_ value: T, padding: Bool) -> String {
+        callAsFunction(value, padding: padding ? .included : .omitted)
     }
 }
