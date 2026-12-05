@@ -154,7 +154,7 @@ extension IETF.RFC.`4648`.Base16 {
 extension IETF.RFC.`4648`.Base16 {
     @inlinable
     public static func decode(nibble: ASCII.Code) -> UInt8? {
-        nibble.hexValue
+        ASCII.Hexadecimal.value(nibble)
     }
 
     @inlinable
