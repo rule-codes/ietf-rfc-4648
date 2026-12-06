@@ -30,10 +30,5 @@ extension IETF.RFC.`4648` {
             }
             decode = decodeTable
         }
-
-        @available(*, deprecated, message: "rewrite: EncodingTable.init(encode: $0, case: $1 ? .ignored : .matched)")
-        public init(encode: [ASCII.Code], caseInsensitive: Bool) {
-            self.init(encode: encode, case: caseInsensitive ? .ignored : .matched)
-        }
     }
 }

@@ -27,12 +27,6 @@ extension IETF.RFC.`4648`.Base64.SpanWrapper {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: encoded(padding: $0 ? .included : .omitted)")
-    @inlinable
-    public func encoded(padding: Bool) -> String {
-        encoded(padding: padding ? .included : .omitted)
-    }
-
     @inlinable
     public var url: IETF.RFC.`4648`.Base64.URL.SpanWrapper {
         @_lifetime(copy self)

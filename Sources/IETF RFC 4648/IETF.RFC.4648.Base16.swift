@@ -43,7 +43,7 @@ extension IETF.RFC.`4648`.Base16 {
 
         var foundNonZero = false
 
-        (0..<nibbleCount).reversed().forEach { i in
+        for i in (0..<nibbleCount).reversed() {
             let nibble = Int((value >> (i * 4)) & 0x0F)
 
             guard let code = ASCII.Hexadecimal.code(UInt8(nibble), case: `case`)
@@ -65,46 +65,6 @@ extension IETF.RFC.`4648`.Base16 {
         }
     }
 
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: encode($0, into: $1, case: $2 ? .upper : .lower, width: $3 ? .trimmed : .fixed)"
-    )
-    @inlinable
-    public static func encode<Buffer: RangeReplaceableCollection, T: FixedWidthInteger>(
-        _ value: T,
-        into buffer: inout Buffer,
-        uppercase: Bool,
-        suppressLeadingZeros: Bool
-    ) where Buffer.Element == ASCII.Code {
-        encode(
-            value,
-            into: &buffer,
-            case: uppercase ? .upper : .lower,
-            width: suppressLeadingZeros ? .trimmed : .fixed
-        )
-    }
-
-    @available(*, deprecated, message: "rewrite: encode($0, into: $1, case: $2 ? .upper : .lower)")
-    @inlinable
-    public static func encode<Buffer: RangeReplaceableCollection, T: FixedWidthInteger>(
-        _ value: T,
-        into buffer: inout Buffer,
-        uppercase: Bool
-    ) where Buffer.Element == ASCII.Code {
-        encode(value, into: &buffer, case: uppercase ? .upper : .lower)
-    }
-
-    @available(*, deprecated, message: "rewrite: encode($0, into: $1, width: $2 ? .trimmed : .fixed)")
-    @inlinable
-    public static func encode<Buffer: RangeReplaceableCollection, T: FixedWidthInteger>(
-        _ value: T,
-        into buffer: inout Buffer,
-        suppressLeadingZeros: Bool
-    ) where Buffer.Element == ASCII.Code {
-        encode(value, into: &buffer, width: suppressLeadingZeros ? .trimmed : .fixed)
-    }
-
     @inlinable
     public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
         _ bytes: Bytes,
@@ -121,16 +81,6 @@ extension IETF.RFC.`4648`.Base16 {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: encode($0, into: $1, case: $2 ? .upper : .lower)")
-    @inlinable
-    public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
-        _ bytes: Bytes,
-        into buffer: inout Buffer,
-        uppercase: Bool
-    ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
-        encode(bytes, into: &buffer, case: uppercase ? .upper : .lower)
-    }
-
     @inlinable
     public static func encode<Bytes: Swift::Collection, Result: RangeReplaceableCollection>(
         _ bytes: Bytes,
@@ -139,15 +89,6 @@ extension IETF.RFC.`4648`.Base16 {
         var result = Result()
         encode(bytes, into: &result, case: `case`)
         return result
-    }
-
-    @available(*, deprecated, message: "rewrite: encode($0, case: $1 ? .upper : .lower)")
-    @inlinable
-    public static func encode<Bytes: Swift::Collection, Result: RangeReplaceableCollection>(
-        _ bytes: Bytes,
-        uppercase: Bool
-    ) -> Result where Bytes.Element == Byte, Result.Element == ASCII.Code {
-        encode(bytes, case: uppercase ? .upper : .lower)
     }
 }
 
@@ -213,17 +154,6 @@ extension IETF.RFC.`4648`.Base16 {
         return true
     }
 
-    @available(*, deprecated, message: "rewrite: decode($0, into: $1, prefix: $2 ? .accepted : .rejected)")
-    @inlinable
-    @discardableResult
-    public static func decode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
-        _ bytes: Bytes,
-        into buffer: inout Buffer,
-        skipPrefix: Bool
-    ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
-        decode(bytes, into: &buffer, prefix: skipPrefix ? .accepted : .rejected)
-    }
-
     @inlinable
     public static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
@@ -235,34 +165,13 @@ extension IETF.RFC.`4648`.Base16 {
         return result
     }
 
-    @available(*, deprecated, message: "rewrite: decode($0, prefix: $1 ? .accepted : .rejected)")
-    @inlinable
-    public static func decode<Bytes: Swift::Collection>(
-        _ bytes: Bytes,
-        skipPrefix: Bool
-    ) -> [Byte]? where Bytes.Element == ASCII.Code {
-        decode(bytes, prefix: skipPrefix ? .accepted : .rejected)
-    }
-
     @inlinable
     public static func decode(
         _ string: some StringProtocol,
         prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
     ) -> [Byte]? {
-        var codes: [ASCII.Code] = []
-        for unit in string.utf8 {
-            guard let code = try? ASCII.Code(Byte(bitPattern: unit)) else {
-                return nil
-            }
-            codes.append(code)
-        }
+        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
         return decode(codes, prefix: prefix)
-    }
-
-    @available(*, deprecated, message: "rewrite: decode($0, prefix: $1 ? .accepted : .rejected)")
-    @inlinable
-    public static func decode(_ string: some StringProtocol, skipPrefix: Bool) -> [Byte]? {
-        decode(string, prefix: skipPrefix ? .accepted : .rejected)
     }
 
     @inlinable
@@ -273,16 +182,6 @@ extension IETF.RFC.`4648`.Base16 {
     ) -> T? where Bytes.Element == ASCII.Code {
         guard let decodedBytes = decode(bytes, prefix: prefix) else { return nil }
         return T(bytes: decodedBytes, endianness: .big)
-    }
-
-    @available(*, deprecated, message: "rewrite: decode($0, as: $1, prefix: $2 ? .accepted : .rejected)")
-    @inlinable
-    public static func decode<Bytes: Swift::Collection, T: FixedWidthInteger>(
-        _ bytes: Bytes,
-        as type: T.Type = T.self,
-        skipPrefix: Bool
-    ) -> T? where Bytes.Element == ASCII.Code {
-        decode(bytes, as: type, prefix: skipPrefix ? .accepted : .rejected)
     }
 }
 
@@ -295,36 +194,15 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: Swift::Collection, Wrapp
         IETF.RFC.`4648`.Base16.encode(wrapped, into: &buffer, case: `case`)
     }
 
-    @available(*, deprecated, message: "rewrite: encode(into: $0, case: $1 ? .upper : .lower)")
-    @inlinable
-    public func encode<Buffer: RangeReplaceableCollection>(
-        into buffer: inout Buffer,
-        uppercase: Bool
-    ) where Buffer.Element == ASCII.Code {
-        encode(into: &buffer, case: uppercase ? .upper : .lower)
-    }
-
     @inlinable
     public func encoded(`case`: ASCII.Case = .lower) -> String {
         let codes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(wrapped, case: `case`)
         return String(decoding: codes.map({ $0.underlying }), as: UTF8.self)
     }
 
-    @available(*, deprecated, message: "rewrite: encoded(case: $0 ? .upper : .lower)")
-    @inlinable
-    public func encoded(uppercase: Bool) -> String {
-        encoded(case: uppercase ? .upper : .lower)
-    }
-
     @inlinable
     public func callAsFunction(`case`: ASCII.Case = .lower) -> String {
         encoded(case: `case`)
-    }
-
-    @available(*, deprecated, message: "rewrite: callAsFunction(case: $0 ? .upper : .lower)")
-    @inlinable
-    public func callAsFunction(uppercase: Bool) -> String {
-        callAsFunction(case: uppercase ? .upper : .lower)
     }
 }
 
@@ -338,25 +216,9 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: Swift::Collection, Wrapp
         IETF.RFC.`4648`.Base16.decode(wrapped, into: &buffer, prefix: prefix)
     }
 
-    @available(*, deprecated, message: "rewrite: decode(into: $0, prefix: $1 ? .accepted : .rejected)")
-    @inlinable
-    @discardableResult
-    public func decode<Buffer: RangeReplaceableCollection>(
-        into buffer: inout Buffer,
-        skipPrefix: Bool
-    ) -> Bool where Buffer.Element == Byte {
-        decode(into: &buffer, prefix: skipPrefix ? .accepted : .rejected)
-    }
-
     @inlinable
     public func decoded(prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted) -> [Byte]? {
         IETF.RFC.`4648`.Base16.decode(wrapped, prefix: prefix)
-    }
-
-    @available(*, deprecated, message: "rewrite: decoded(prefix: $0 ? .accepted : .rejected)")
-    @inlinable
-    public func decoded(skipPrefix: Bool) -> [Byte]? {
-        decoded(prefix: skipPrefix ? .accepted : .rejected)
     }
 
     @inlinable
@@ -365,12 +227,6 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: Swift::Collection, Wrapp
         prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
     ) -> T? {
         IETF.RFC.`4648`.Base16.decode(wrapped, as: type, prefix: prefix)
-    }
-
-    @available(*, deprecated, message: "rewrite: decoded(as: $0, prefix: $1 ? .accepted : .rejected)")
-    @inlinable
-    public func decoded<T: FixedWidthInteger>(as type: T.Type = T.self, skipPrefix: Bool) -> T? {
-        decoded(as: type, prefix: skipPrefix ? .accepted : .rejected)
     }
 }
 
@@ -381,24 +237,8 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: StringProtocol {
         into buffer: inout Buffer,
         prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
     ) -> Bool where Buffer.Element == Byte {
-        var codes: [ASCII.Code] = []
-        for unit in wrapped.utf8 {
-            guard let code = try? ASCII.Code(Byte(bitPattern: unit)) else {
-                return false
-            }
-            codes.append(code)
-        }
+        guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return false }
         return IETF.RFC.`4648`.Base16.decode(codes, into: &buffer, prefix: prefix)
-    }
-
-    @available(*, deprecated, message: "rewrite: decode(into: $0, prefix: $1 ? .accepted : .rejected)")
-    @inlinable
-    @discardableResult
-    public func decode<Buffer: RangeReplaceableCollection>(
-        into buffer: inout Buffer,
-        skipPrefix: Bool
-    ) -> Bool where Buffer.Element == Byte {
-        decode(into: &buffer, prefix: skipPrefix ? .accepted : .rejected)
     }
 
     @inlinable
@@ -406,31 +246,13 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: StringProtocol {
         IETF.RFC.`4648`.Base16.decode(wrapped, prefix: prefix)
     }
 
-    @available(*, deprecated, message: "rewrite: decoded(prefix: $0 ? .accepted : .rejected)")
-    @inlinable
-    public func decoded(skipPrefix: Bool) -> [Byte]? {
-        decoded(prefix: skipPrefix ? .accepted : .rejected)
-    }
-
     @inlinable
     public func decoded<T: FixedWidthInteger>(
         as type: T.Type = T.self,
         prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
     ) -> T? {
-        var codes: [ASCII.Code] = []
-        for unit in wrapped.utf8 {
-            guard let code = try? ASCII.Code(Byte(bitPattern: unit)) else {
-                return nil
-            }
-            codes.append(code)
-        }
+        guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return nil }
         return IETF.RFC.`4648`.Base16.decode(codes, as: type, prefix: prefix)
-    }
-
-    @available(*, deprecated, message: "rewrite: decoded(as: $0, prefix: $1 ? .accepted : .rejected)")
-    @inlinable
-    public func decoded<T: FixedWidthInteger>(as type: T.Type = T.self, skipPrefix: Bool) -> T? {
-        decoded(as: type, prefix: skipPrefix ? .accepted : .rejected)
     }
 }
 

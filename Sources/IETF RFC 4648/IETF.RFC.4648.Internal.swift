@@ -314,3 +314,18 @@ extension IETF.RFC.`4648` {
         return hasDecodedAny || true
     }
 }
+
+extension IETF.RFC.`4648` {
+    /// The ASCII codes of a string's UTF-8 units, or `nil` when one of them is not ASCII.
+    @inlinable
+    package static func codes(of string: some StringProtocol) -> [ASCII.Code]? {
+        let units = string.utf8
+        var codes: [ASCII.Code] = []
+        codes.reserveCapacity(units.count)
+        for unit in units {
+            guard unit < 0x80 else { return nil }
+            codes.append(ASCII.Code(unchecked: Byte(bitPattern: unit)))
+        }
+        return codes
+    }
+}

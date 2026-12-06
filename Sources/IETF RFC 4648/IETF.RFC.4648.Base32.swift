@@ -31,16 +31,6 @@ extension IETF.RFC.`4648`.Base32 {
         IETF.RFC.`4648`.encodeBase32(bytes, into: &buffer, table: encodingTable.encode, padding: padding)
     }
 
-    @available(*, deprecated, message: "rewrite: encode($0, into: $1, padding: $2 ? .included : .omitted)")
-    @inlinable
-    public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
-        _ bytes: Bytes,
-        into buffer: inout Buffer,
-        padding: Bool
-    ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
-        encode(bytes, into: &buffer, padding: padding ? .included : .omitted)
-    }
-
     @inlinable
     public static func encode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
@@ -50,15 +40,6 @@ extension IETF.RFC.`4648`.Base32 {
         result.reserveCapacity(((bytes.count + 4) / 5) * 8)
         encode(bytes, into: &result, padding: padding)
         return result
-    }
-
-    @available(*, deprecated, message: "rewrite: encode($0, padding: $1 ? .included : .omitted)")
-    @inlinable
-    public static func encode<Bytes: Swift::Collection>(
-        _ bytes: Bytes,
-        padding: Bool
-    ) -> [ASCII.Code] where Bytes.Element == Byte {
-        encode(bytes, padding: padding ? .included : .omitted)
     }
 }
 
@@ -99,13 +80,7 @@ extension IETF.RFC.`4648`.Base32 {
         _ string: some StringProtocol,
         strictness: IETF.RFC.`4648`.Strictness = .lenient
     ) -> [Byte]? {
-        var codes: [ASCII.Code] = []
-        for unit in string.utf8 {
-            guard let code = try? ASCII.Code(Byte(bitPattern: unit)) else {
-                return nil
-            }
-            codes.append(code)
-        }
+        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
         return decode(codes, strictness: strictness)
     }
 
@@ -135,36 +110,15 @@ extension IETF.RFC.`4648`.Base32.Wrapper where Wrapped: Swift::Collection, Wrapp
         IETF.RFC.`4648`.Base32.encode(wrapped, into: &buffer, padding: padding)
     }
 
-    @available(*, deprecated, message: "rewrite: encode(into: $0, padding: $1 ? .included : .omitted)")
-    @inlinable
-    public func encode<Buffer: RangeReplaceableCollection>(
-        into buffer: inout Buffer,
-        padding: Bool
-    ) where Buffer.Element == ASCII.Code {
-        encode(into: &buffer, padding: padding ? .included : .omitted)
-    }
-
     @inlinable
     public func encoded(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         let codes: [ASCII.Code] = IETF.RFC.`4648`.Base32.encode(wrapped, padding: padding)
         return String(decoding: codes.map({ $0.underlying }), as: UTF8.self)
     }
 
-    @available(*, deprecated, message: "rewrite: encoded(padding: $0 ? .included : .omitted)")
-    @inlinable
-    public func encoded(padding: Bool) -> String {
-        encoded(padding: padding ? .included : .omitted)
-    }
-
     @inlinable
     public func callAsFunction(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         encoded(padding: padding)
-    }
-
-    @available(*, deprecated, message: "rewrite: callAsFunction(padding: $0 ? .included : .omitted)")
-    @inlinable
-    public func callAsFunction(padding: Bool) -> String {
-        callAsFunction(padding: padding ? .included : .omitted)
     }
 }
 
@@ -196,13 +150,7 @@ extension IETF.RFC.`4648`.Base32.Wrapper where Wrapped: StringProtocol {
         into buffer: inout Buffer,
         strictness: IETF.RFC.`4648`.Strictness = .lenient
     ) -> Bool where Buffer.Element == Byte {
-        var codes: [ASCII.Code] = []
-        for unit in wrapped.utf8 {
-            guard let code = try? ASCII.Code(Byte(bitPattern: unit)) else {
-                return false
-            }
-            codes.append(code)
-        }
+        guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return false }
         return IETF.RFC.`4648`.Base32.decode(codes, into: &buffer, strictness: strictness)
     }
 
@@ -213,13 +161,7 @@ extension IETF.RFC.`4648`.Base32.Wrapper where Wrapped: StringProtocol {
 
     @inlinable
     public func decoded<T: FixedWidthInteger>(as type: T.Type = T.self) -> T? {
-        var codes: [ASCII.Code] = []
-        for unit in wrapped.utf8 {
-            guard let code = try? ASCII.Code(Byte(bitPattern: unit)) else {
-                return nil
-            }
-            codes.append(code)
-        }
+        guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return nil }
         return IETF.RFC.`4648`.Base32.decode(codes, as: type)
     }
 }
