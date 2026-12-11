@@ -2,7 +2,7 @@ import ASCII
 import Binary
 
 extension IETF.RFC.`4648`.Base16 {
-    public struct Wrapper<Wrapped> {
+    @frozen public struct Wrapper<Wrapped> {
         public let wrapped: Wrapped
 
         @inlinable

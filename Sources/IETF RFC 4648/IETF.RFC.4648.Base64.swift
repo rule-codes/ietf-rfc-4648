@@ -2,7 +2,7 @@ import ASCII
 public import Binary
 
 extension IETF.RFC.`4648` {
-    public enum Base64 {
+    @frozen public enum Base64 {
     }
 }
 

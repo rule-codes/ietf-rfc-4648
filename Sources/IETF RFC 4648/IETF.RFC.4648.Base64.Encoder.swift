@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`4648`.Base64 {
 
-    public struct Encoder: Sendable {
+    @frozen public struct Encoder: Sendable {
         @inlinable
         public init() {}
     }

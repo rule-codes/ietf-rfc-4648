@@ -316,7 +316,6 @@ extension IETF.RFC.`4648` {
 }
 
 extension IETF.RFC.`4648` {
-    /// The ASCII codes of a string's UTF-8 units, or `nil` when one of them is not ASCII.
     @inlinable
     package static func codes(of string: some StringProtocol) -> [ASCII.Code]? {
         let units = string.utf8

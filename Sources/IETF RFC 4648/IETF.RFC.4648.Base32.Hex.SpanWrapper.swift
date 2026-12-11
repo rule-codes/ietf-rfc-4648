@@ -2,7 +2,7 @@ import ASCII
 
 extension IETF.RFC.`4648`.Base32.Hex {
 
-    public struct SpanWrapper: ~Copyable, ~Escapable {
+    @frozen public struct SpanWrapper: ~Copyable, ~Escapable {
         @usableFromInline
         let span: Swift::Span<Byte>
 

@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`4648` {
 
-    public struct EncodingTable: Sendable {
+    @frozen public struct EncodingTable: Sendable {
 
         public let encode: [ASCII.Code]
 
