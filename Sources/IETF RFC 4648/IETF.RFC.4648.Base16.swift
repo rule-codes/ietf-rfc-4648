@@ -113,6 +113,15 @@ extension IETF.RFC.`4648`.Base16 {
         into buffer: inout Buffer,
         prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
     ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
+        decode(bytes, prefix: prefix) { buffer.append($0) }
+    }
+
+    @inlinable
+    package static func decode<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted,
+        emitting emit: (Byte) -> Void
+    ) -> Bool where Bytes.Element == ASCII.Code {
         guard !bytes.isEmpty else { return true }
 
         var iterator = bytes.makeIterator()
@@ -137,7 +146,7 @@ extension IETF.RFC.`4648`.Base16 {
                 else {
                     return false
                 }
-                buffer.append(Byte(bitPattern: (highNibble << 4) | lowNibble))
+                emit(Byte(bitPattern: (highNibble << 4) | lowNibble))
                 pending = nextSignificant()
             }
         }
@@ -147,7 +156,7 @@ extension IETF.RFC.`4648`.Base16 {
             guard let highNibble = decode(nibble: high), let lowNibble = decode(nibble: low) else {
                 return false
             }
-            buffer.append(Byte(bitPattern: (highNibble << 4) | lowNibble))
+            emit(Byte(bitPattern: (highNibble << 4) | lowNibble))
             pending = nextSignificant()
         }
 
@@ -180,8 +189,7 @@ extension IETF.RFC.`4648`.Base16 {
         as type: T.Type = T.self,
         prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
     ) -> T? where Bytes.Element == ASCII.Code {
-        guard let decodedBytes = decode(bytes, prefix: prefix) else { return nil }
-        return T(bytes: decodedBytes, endianness: .big)
+        IETF.RFC.`4648`.integer(T.self) { emit in decode(bytes, prefix: prefix, emitting: emit) }
     }
 }
 
@@ -196,8 +204,7 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: Swift::Collection, Wrapp
 
     @inlinable
     public func encoded(`case`: ASCII.Case = .lower) -> String {
-        let codes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(wrapped, case: `case`)
-        return String(decoding: codes.map({ $0.underlying }), as: UTF8.self)
+        IETF.RFC.`4648`.Base16.string(wrapped, case: `case`)
     }
 
     @inlinable
@@ -253,6 +260,37 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: StringProtocol {
     ) -> T? {
         guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return nil }
         return IETF.RFC.`4648`.Base16.decode(codes, as: type, prefix: prefix)
+    }
+}
+
+extension IETF.RFC.`4648`.Base16 {
+    @inlinable
+    package static func encode<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        `case`: ASCII.Case,
+        emitting emit: (ASCII.Code) -> Void
+    ) where Bytes.Element == Byte {
+        for byte in bytes {
+            guard let high = ASCII.Hexadecimal.code(byte.bitPattern >> 4, case: `case`),
+                let low = ASCII.Hexadecimal.code(byte.bitPattern & 0x0F, case: `case`)
+            else {
+                preconditionFailure("a nibble is always a valid hexadecimal digit")
+            }
+            emit(high)
+            emit(low)
+        }
+    }
+
+    @inlinable
+    package static func string<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        prefix: String = "",
+        `case`: ASCII.Case
+    ) -> String where Bytes.Element == Byte {
+        IETF.RFC.`4648`.string(capacity: prefix.utf8.count + bytes.count * 2) { emit in
+            for unit in prefix.utf8 { emit(unit) }
+            encode(bytes, case: `case`) { emit($0.underlying) }
+        }
     }
 }
 

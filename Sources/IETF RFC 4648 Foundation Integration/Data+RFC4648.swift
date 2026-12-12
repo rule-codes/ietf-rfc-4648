@@ -8,8 +8,11 @@ extension Data {
     }
 
     public init?(base64URLEncoded string: String) {
-        guard let bytes = [Byte](base64URLEncoded: string) else { return nil }
-        self.init(bytes.map(\.bitPattern))
+        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
+        var data = Data()
+        let decoded = IETF.RFC.`4648`.Base64.URL.decode(codes, emitting: { data.append($0.bitPattern) })
+        guard decoded else { return nil }
+        self = data
     }
 }
 
@@ -20,8 +23,11 @@ extension Data {
     }
 
     public init?(base32Encoded string: String) {
-        guard let bytes = [Byte](base32Encoded: string) else { return nil }
-        self.init(bytes.map(\.bitPattern))
+        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
+        var data = Data()
+        let decoded = IETF.RFC.`4648`.Base32.decode(codes, emitting: { data.append($0.bitPattern) })
+        guard decoded else { return nil }
+        self = data
     }
 }
 
@@ -32,8 +38,11 @@ extension Data {
     }
 
     public init?(base32HexEncoded string: String) {
-        guard let bytes = [Byte](base32HexEncoded: string) else { return nil }
-        self.init(bytes.map(\.bitPattern))
+        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
+        var data = Data()
+        let decoded = IETF.RFC.`4648`.Base32.Hex.decode(codes, emitting: { data.append($0.bitPattern) })
+        guard decoded else { return nil }
+        self = data
     }
 }
 
@@ -44,7 +53,10 @@ extension Data {
     }
 
     public init?(hexEncoded string: String) {
-        guard let bytes = [Byte](hexEncoded: string) else { return nil }
-        self.init(bytes.map(\.bitPattern))
+        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
+        var data = Data()
+        let decoded = IETF.RFC.`4648`.Base16.decode(codes, prefix: .accepted, emitting: { data.append($0.bitPattern) })
+        guard decoded else { return nil }
+        self = data
     }
 }

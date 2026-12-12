@@ -16,8 +16,7 @@ extension IETF.RFC.`4648`.Base32.Encoder {
         _ bytes: Bytes,
         padding: IETF.RFC.`4648`.Padding = .included
     ) -> String where Bytes.Element == Byte {
-        let codes: [ASCII.Code] = IETF.RFC.`4648`.Base32.encode(bytes, padding: padding)
-        return String(decoding: codes.map({ $0.underlying }), as: UTF8.self)
+        IETF.RFC.`4648`.Base32.string(bytes, padding: padding)
     }
 
     @inlinable
@@ -25,7 +24,7 @@ extension IETF.RFC.`4648`.Base32.Encoder {
         _ value: T,
         padding: IETF.RFC.`4648`.Padding = .included
     ) -> String {
-        callAsFunction(value.bytes(endianness: .big), padding: padding)
+        callAsFunction(IETF.RFC.`4648`.BigEndian(value), padding: padding)
     }
 
     @inlinable

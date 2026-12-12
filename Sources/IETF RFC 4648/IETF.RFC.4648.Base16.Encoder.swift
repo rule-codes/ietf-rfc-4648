@@ -16,8 +16,7 @@ extension IETF.RFC.`4648`.Base16.Encoder {
         _ bytes: Bytes,
         `case`: ASCII.Case = .lower
     ) -> String where Bytes.Element == Byte {
-        let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes, case: `case`)
-        return String(decoding: encoded.map({ $0.underlying }), as: UTF8.self)
+        IETF.RFC.`4648`.Base16.string(bytes, case: `case`)
     }
 
     @inlinable
@@ -26,6 +25,6 @@ extension IETF.RFC.`4648`.Base16.Encoder {
         prefix: String = "0x",
         `case`: ASCII.Case = .lower
     ) -> String {
-        prefix + callAsFunction(value.bytes(endianness: .big), case: `case`)
+        IETF.RFC.`4648`.Base16.string(IETF.RFC.`4648`.BigEndian(value), prefix: prefix, case: `case`)
     }
 }

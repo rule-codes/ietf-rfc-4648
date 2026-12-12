@@ -3,12 +3,12 @@ public import ASCII
 extension IETF.RFC.`4648` {
 
     @inlinable
-    package static func encodeBase64<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
+    package static func encodeBase64<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        into buffer: inout Buffer,
         table: [ASCII.Code],
-        padding: IETF.RFC.`4648`.Padding
-    ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
+        padding: IETF.RFC.`4648`.Padding,
+        _ emit: (ASCII.Code) -> Void
+    ) where Bytes.Element == Byte {
         guard !bytes.isEmpty else { return }
 
         var iterator = bytes.makeIterator()
@@ -19,47 +19,46 @@ extension IETF.RFC.`4648` {
             let b2 = iterator.next()?.bitPattern
             let b3 = iterator.next()?.bitPattern
 
-            buffer.append(table[Int((b1 >> 2) & 0x3F)])
+            emit(table[Int((b1 >> 2) & 0x3F)])
 
             let c2 = ((b1 << 4) | ((b2 ?? 0) >> 4)) & 0x3F
-            buffer.append(table[Int(c2)])
+            emit(table[Int(c2)])
 
             guard let b2 else {
                 if padding == .included {
-                    buffer.append(IETF.RFC.`4648`.padding)
-                    buffer.append(IETF.RFC.`4648`.padding)
+                    emit(IETF.RFC.`4648`.padding)
+                    emit(IETF.RFC.`4648`.padding)
                 }
                 break
             }
 
             let c3 = ((b2 << 2) | ((b3 ?? 0) >> 6)) & 0x3F
-            buffer.append(table[Int(c3)])
+            emit(table[Int(c3)])
 
             guard let b3 else {
                 if padding == .included {
-                    buffer.append(IETF.RFC.`4648`.padding)
+                    emit(IETF.RFC.`4648`.padding)
                 }
                 break
             }
 
-            buffer.append(table[Int(b3 & 0x3F)])
+            emit(table[Int(b3 & 0x3F)])
         }
     }
 
     @inlinable
     @discardableResult
-    package static func decodeBase64<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
+    package static func decodeBase64<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        into buffer: inout Buffer,
         decodeTable: [UInt8?],
         requirePadding: Bool,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
-    ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
+        strictness: IETF.RFC.`4648`.Strictness = .lenient,
+        _ emit: (Byte) -> Void
+    ) -> Bool where Bytes.Element == ASCII.Code {
         guard !bytes.isEmpty else { return true }
 
         var iterator = bytes.makeIterator()
-        var values = [UInt8]()
-        values.reserveCapacity(4)
+        var values = IETF.RFC.`4648`.Group()
         var hasDecodedAny = false
 
         func onlyTrailingWhitespaceRemains() -> Bool {
@@ -70,7 +69,7 @@ extension IETF.RFC.`4648` {
         }
 
         while true {
-            values.removeAll(keepingCapacity: true)
+            values.removeAll()
             var paddingCount = 0
 
             while values.count + paddingCount < 4 {
@@ -111,15 +110,15 @@ extension IETF.RFC.`4648` {
                 }
             }
 
-            buffer.append(Byte(bitPattern: (values[0] << 2) | (values[1] >> 4)))
+            emit(Byte(bitPattern: (values[0] << 2) | (values[1] >> 4)))
 
             if values.count >= 3 {
 
-                buffer.append(Byte(bitPattern: (values[1] << 4) | (values[2] >> 2)))
+                emit(Byte(bitPattern: (values[1] << 4) | (values[2] >> 2)))
 
                 if values.count >= 4 {
 
-                    buffer.append(Byte(bitPattern: (values[2] << 6) | values[3]))
+                    emit(Byte(bitPattern: (values[2] << 6) | values[3]))
                 }
             }
 
@@ -136,12 +135,12 @@ extension IETF.RFC.`4648` {
 extension IETF.RFC.`4648` {
 
     @inlinable
-    package static func encodeBase32<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
+    package static func encodeBase32<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        into buffer: inout Buffer,
         table: [ASCII.Code],
-        padding: IETF.RFC.`4648`.Padding
-    ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
+        padding: IETF.RFC.`4648`.Padding,
+        _ emit: (ASCII.Code) -> Void
+    ) where Bytes.Element == Byte {
         guard !bytes.isEmpty else { return }
 
         var iterator = bytes.makeIterator()
@@ -154,78 +153,68 @@ extension IETF.RFC.`4648` {
             let b4 = iterator.next()?.bitPattern
             let b5 = iterator.next()?.bitPattern
 
-            buffer.append(table[Int((b1 >> 3) & 0x1F)])
+            emit(table[Int((b1 >> 3) & 0x1F)])
 
             let c2 = ((b1 << 2) | ((b2 ?? 0) >> 6)) & 0x1F
-            buffer.append(table[Int(c2)])
+            emit(table[Int(c2)])
 
             guard let b2 else {
                 if padding == .included {
-                    buffer.append(contentsOf: [
-                        IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding,
-                        IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding,
-                        IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding,
-                    ])
+                    for _ in 0..<6 { emit(IETF.RFC.`4648`.padding) }
                 }
                 break
             }
 
-            buffer.append(table[Int((b2 >> 1) & 0x1F)])
+            emit(table[Int((b2 >> 1) & 0x1F)])
 
             let c4 = ((b2 << 4) | ((b3 ?? 0) >> 4)) & 0x1F
-            buffer.append(table[Int(c4)])
+            emit(table[Int(c4)])
 
             guard let b3 else {
                 if padding == .included {
-                    buffer.append(contentsOf: [
-                        IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding,
-                        IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding,
-                    ])
+                    for _ in 0..<4 { emit(IETF.RFC.`4648`.padding) }
                 }
                 break
             }
 
             let c5 = ((b3 << 1) | ((b4 ?? 0) >> 7)) & 0x1F
-            buffer.append(table[Int(c5)])
+            emit(table[Int(c5)])
 
             guard let b4 else {
                 if padding == .included {
-                    buffer.append(contentsOf: [
-                        IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding, IETF.RFC.`4648`.padding,
-                    ])
+                    for _ in 0..<3 { emit(IETF.RFC.`4648`.padding) }
                 }
                 break
             }
 
-            buffer.append(table[Int((b4 >> 2) & 0x1F)])
+            emit(table[Int((b4 >> 2) & 0x1F)])
 
             let c7 = ((b4 << 3) | ((b5 ?? 0) >> 5)) & 0x1F
-            buffer.append(table[Int(c7)])
+            emit(table[Int(c7)])
 
             guard let b5 else {
                 if padding == .included {
-                    buffer.append(IETF.RFC.`4648`.padding)
+                    emit(IETF.RFC.`4648`.padding)
                 }
                 break
             }
 
-            buffer.append(table[Int(b5 & 0x1F)])
+            emit(table[Int(b5 & 0x1F)])
         }
     }
 
     @inlinable
     @discardableResult
-    package static func decodeBase32<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
+    package static func decodeBase32<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        into buffer: inout Buffer,
         decodeTable: [UInt8?],
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
-    ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
+        strictness: IETF.RFC.`4648`.Strictness = .lenient,
+        _ emit: (Byte) -> Void
+    ) -> Bool where Bytes.Element == ASCII.Code {
         guard !bytes.isEmpty else { return true }
 
         var iterator = bytes.makeIterator()
-        var values = [UInt8]()
-        values.reserveCapacity(8)
+        var values = IETF.RFC.`4648`.Group()
         var hasDecodedAny = false
 
         func onlyTrailingWhitespaceRemains() -> Bool {
@@ -236,7 +225,7 @@ extension IETF.RFC.`4648` {
         }
 
         while true {
-            values.removeAll(keepingCapacity: true)
+            values.removeAll()
             var paddingCount = 0
 
             while values.count + paddingCount < 8 {
@@ -279,30 +268,30 @@ extension IETF.RFC.`4648` {
                 }
             }
 
-            buffer.append(Byte(bitPattern: (values[0] << 3) | (values[1] >> 2)))
+            emit(Byte(bitPattern: (values[0] << 3) | (values[1] >> 2)))
 
             if values.count >= 4 {
 
-                buffer.append(
+                emit(
                     Byte(bitPattern: (values[1] << 6) | (values[2] << 1) | (values[3] >> 4))
                 )
             }
 
             if values.count >= 5 {
 
-                buffer.append(Byte(bitPattern: (values[3] << 4) | (values[4] >> 1)))
+                emit(Byte(bitPattern: (values[3] << 4) | (values[4] >> 1)))
             }
 
             if values.count >= 7 {
 
-                buffer.append(
+                emit(
                     Byte(bitPattern: (values[4] << 7) | (values[5] << 2) | (values[6] >> 3))
                 )
             }
 
             if values.count >= 8 {
 
-                buffer.append(Byte(bitPattern: (values[6] << 5) | values[7]))
+                emit(Byte(bitPattern: (values[6] << 5) | values[7]))
             }
 
             if values.count < 8 {
@@ -317,14 +306,38 @@ extension IETF.RFC.`4648` {
 
 extension IETF.RFC.`4648` {
     @inlinable
-    package static func codes(of string: some StringProtocol) -> [ASCII.Code]? {
-        let units = string.utf8
-        var codes: [ASCII.Code] = []
-        codes.reserveCapacity(units.count)
-        for unit in units {
-            guard unit < 0x80 else { return nil }
-            codes.append(ASCII.Code(unchecked: Byte(bitPattern: unit)))
+    package static func codes<Text: StringProtocol>(
+        of string: Text
+    ) -> LazyMapCollection<Text.UTF8View, ASCII.Code>? {
+        guard string.utf8.allSatisfy({ $0 < 0x80 }) else { return nil }
+        return string.utf8.lazy.map { ASCII.Code(unchecked: Byte(bitPattern: $0)) }
+    }
+
+    @inlinable
+    package static func string(capacity: Int, _ body: ((UInt8) -> Void) -> Void) -> String {
+        String(unsafeUninitializedCapacity: capacity) { buffer in
+            var count = 0
+            body { unit in
+                precondition(count < buffer.count, "more code units than the capacity")
+                unsafe buffer[count] = unit
+                count += 1
+            }
+            return count
         }
-        return codes
+    }
+
+    @inlinable
+    package static func integer<T: FixedWidthInteger>(
+        _ type: T.Type,
+        _ body: ((Byte) -> Void) -> Bool
+    ) -> T? {
+        var value: T = 0
+        var count = 0
+        let decoded = body { byte in
+            value = (value &<< 8) | T(truncatingIfNeeded: byte.bitPattern)
+            count += 1
+        }
+        guard decoded, count == MemoryLayout<T>.size else { return nil }
+        return value
     }
 }
