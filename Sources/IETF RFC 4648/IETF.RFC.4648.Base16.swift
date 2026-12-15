@@ -128,7 +128,7 @@ extension IETF.RFC.`4648`.Base16 {
 
         func nextSignificant() -> ASCII.Code? {
             while let code = iterator.next() {
-                if !code.isWhitespace { return code }
+                if !IETF.RFC.`4648`.isWhitespace(code) { return code }
             }
             return nil
         }

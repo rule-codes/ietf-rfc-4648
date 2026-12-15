@@ -63,7 +63,7 @@ extension IETF.RFC.`4648` {
 
         func onlyTrailingWhitespaceRemains() -> Bool {
             while let code = iterator.next() {
-                if strictness.rejectWhitespace || !code.isWhitespace { return false }
+                if strictness.rejectWhitespace || !IETF.RFC.`4648`.isWhitespace(code) { return false }
             }
             return true
         }
@@ -78,13 +78,14 @@ extension IETF.RFC.`4648` {
                     paddingCount += 1
                     continue
                 }
-                if code.isWhitespace {
+                if IETF.RFC.`4648`.isWhitespace(code) {
                     if strictness.rejectWhitespace { return false }
                     continue
                 }
 
                 if paddingCount > 0 { return false }
-                guard let value = decodeTable[Int(code.underlying)] else { return false }
+                let index = Int(code.underlying)
+                guard index < decodeTable.count, let value = decodeTable[index] else { return false }
                 values.append(value)
             }
 
@@ -219,7 +220,7 @@ extension IETF.RFC.`4648` {
 
         func onlyTrailingWhitespaceRemains() -> Bool {
             while let code = iterator.next() {
-                if strictness.rejectWhitespace || !code.isWhitespace { return false }
+                if strictness.rejectWhitespace || !IETF.RFC.`4648`.isWhitespace(code) { return false }
             }
             return true
         }
@@ -234,13 +235,14 @@ extension IETF.RFC.`4648` {
                     paddingCount += 1
                     continue
                 }
-                if code.isWhitespace {
+                if IETF.RFC.`4648`.isWhitespace(code) {
                     if strictness.rejectWhitespace { return false }
                     continue
                 }
 
                 if paddingCount > 0 { return false }
-                guard let value = decodeTable[Int(code.underlying)] else { return false }
+                let index = Int(code.underlying)
+                guard index < decodeTable.count, let value = decodeTable[index] else { return false }
                 values.append(value)
             }
 
@@ -305,6 +307,11 @@ extension IETF.RFC.`4648` {
 }
 
 extension IETF.RFC.`4648` {
+    @inlinable
+    package static func isWhitespace(_ code: ASCII.Code) -> Bool {
+        code.isWhitespace || code == .vtab || code == .ff
+    }
+
     @inlinable
     package static func codes<Text: StringProtocol>(
         of string: Text

@@ -5,9 +5,16 @@ extension Array where Element == Byte {
     @inlinable
     public init?(
         base64Encoded string: some StringProtocol,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
+        strictness: IETF.RFC.`4648`.Strictness = .lenient,
+        padding: IETF.RFC.`4648`.Padding = .included
     ) {
-        guard let decoded = IETF.RFC.`4648`.Base64.decode(string, strictness: strictness) else {
+        guard
+            let decoded = IETF.RFC.`4648`.Base64.decode(
+                string,
+                strictness: strictness,
+                padding: padding
+            )
+        else {
             return nil
         }
         self = decoded
