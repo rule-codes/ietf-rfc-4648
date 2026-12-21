@@ -226,5 +226,12 @@
                 Benchmark.consume(Self.bytes.span.base32.encoded())
             }
         }
+
+        @Test
+        func `IETF.RFC.4648.Base64.Bytes.init(_:) makes at most 1 allocation`() {
+            Self.record("IETF.RFC.`4648`.Base64.Bytes.init(_:)", expected: 1) {
+                Benchmark.consume(try? IETF.RFC.`4648`.Base64.Bytes(Self.base64Text))
+            }
+        }
     }
 #endif
