@@ -19,11 +19,7 @@ extension IETF.RFC.`4648`.Base64.SpanWrapper {
     @inlinable
     public func encoded(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         span.withUnsafeBufferPointer { buffer in
-            unsafe String(
-                decoding: (IETF.RFC.`4648`.Base64.encode(buffer, padding: padding) as [ASCII.Code])
-                    .map({ $0.underlying }),
-                as: UTF8.self
-            )
+            unsafe IETF.RFC.`4648`.Base64.string(buffer, padding: padding)
         }
     }
 

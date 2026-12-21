@@ -19,11 +19,7 @@ extension IETF.RFC.`4648`.Base16.SpanWrapper {
     @inlinable
     public func encoded(`case`: ASCII.Case = .lower) -> String {
         span.withUnsafeBufferPointer { buffer in
-            unsafe String(
-                decoding: (IETF.RFC.`4648`.Base16.encode(buffer, case: `case`) as [ASCII.Code])
-                    .map({ $0.underlying }),
-                as: UTF8.self
-            )
+            unsafe IETF.RFC.`4648`.Base16.string(buffer, case: `case`)
         }
     }
 

@@ -18,13 +18,14 @@ extension IETF.RFC.`4648` {
             var decodeTable = [UInt8?](repeating: nil, count: 256)
             for (index, char) in encode.enumerated() {
                 let raw = char.underlying
-                decodeTable[Int(raw)] = UInt8(index)
+                guard let value = UInt8(exactly: index) else { break }
+                decodeTable[Int(raw)] = value
 
                 if `case` == .ignored {
                     if raw >= 0x41, raw <= 0x5A {
-                        decodeTable[Int(raw + 32)] = UInt8(index)
+                        decodeTable[Int(raw + 32)] = value
                     } else if raw >= 0x61, raw <= 0x7A {
-                        decodeTable[Int(raw - 32)] = UInt8(index)
+                        decodeTable[Int(raw - 32)] = value
                     }
                 }
             }

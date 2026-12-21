@@ -19,11 +19,7 @@ extension IETF.RFC.`4648`.Base32.Hex.SpanWrapper {
     @inlinable
     public func encoded(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         span.withUnsafeBufferPointer { buffer in
-            unsafe String(
-                decoding: (IETF.RFC.`4648`.Base32.Hex.encode(buffer, padding: padding) as [ASCII.Code])
-                    .map({ $0.underlying }),
-                as: UTF8.self
-            )
+            unsafe IETF.RFC.`4648`.Base32.Hex.string(buffer, padding: padding)
         }
     }
 }
