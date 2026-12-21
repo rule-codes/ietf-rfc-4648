@@ -230,7 +230,11 @@
         @Test
         func `IETF.RFC.4648.Base64.Bytes.init(_:) makes at most 1 allocation`() {
             Self.record("IETF.RFC.`4648`.Base64.Bytes.init(_:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`4648`.Base64.Bytes(Self.base64Text))
+                do throws(IETF.RFC.`4648`.Base64.Bytes.Error) {
+                    Benchmark.consume(try IETF.RFC.`4648`.Base64.Bytes(Self.base64Text))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
     }
