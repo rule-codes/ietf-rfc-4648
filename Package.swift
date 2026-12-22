@@ -57,7 +57,8 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 4648 Tests",
             dependencies: [
-                .target(name: "IETF RFC 4648")
+                .target(name: "IETF RFC 4648"),
+                .product(name: "ASCII", package: "ascii"),
             ]
         ),
         .testTarget(

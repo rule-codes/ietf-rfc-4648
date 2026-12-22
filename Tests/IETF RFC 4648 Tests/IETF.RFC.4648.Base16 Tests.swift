@@ -1,0 +1,142 @@
+import ASCII
+import IETF_RFC_4648
+import Testing
+
+private func octets(_ values: [UInt8]) -> [Byte] { values.map(Byte.init(bitPattern:)) }
+private func octets(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPattern:)) }
+private func codes(_ text: String) throws -> [ASCII.Code] { try text.utf8.map { try ASCII.Code(Byte(bitPattern: $0)) } }
+private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(\.underlying), as: UTF8.self) }
+
+@Suite struct `IETF.RFC.4648.Base16 Tests` {
+    static let bytes = octets("foob")
+    static let encoded = "666f6f62"
+
+    @Test(arguments: [
+        ("", "", ""), ("f", "66", "66"), ("fo", "666f", "666F"), ("foo", "666f6f", "666F6F"),
+        ("foob", "666f6f62", "666F6F62"), ("fooba", "666f6f6261", "666F6F6261"), ("foobar", "666f6f626172", "666F6F626172"),
+    ])
+    func `the RFC 4648 section 10 vectors, in either case`(input: String, lower: String, upper: String) throws {
+        let bytes = octets(input)
+        let lowercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes)
+        let uppercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes, case: .upper)
+
+        #expect(text(lowercase) == lower)
+        #expect(text(uppercase) == upper)
+        #expect(IETF.RFC.`4648`.Base16.decode(lower) == bytes)
+        #expect(IETF.RFC.`4648`.Base16.decode(upper) == bytes)
+    }
+
+    @Test func `every byte is two lowercase digits and decodes back`() {
+        let all = (UInt8.min...UInt8.max).map(Byte.init(bitPattern:))
+        let encoded = all.hex()
+
+        #expect(encoded.utf8.count == 512)
+        #expect(encoded.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x61...0x66).contains($0) })
+        #expect(IETF.RFC.`4648`.Base16.decode(encoded) == all)
+    }
+
+    @Test func `bytes are appended to a buffer`() {
+        var buffer: [ASCII.Code] = []
+        IETF.RFC.`4648`.Base16.encode(Self.bytes, into: &buffer)
+
+        #expect(text(buffer) == Self.encoded)
+    }
+
+    @Test(arguments: [(UInt16(0x00AF), "00af", "af"), (0, "0000", "0"), (0xABCD, "abcd", "abcd")])
+    func `an integer is written at full width or trimmed of leading zeros`(value: UInt16, fixed: String, trimmed: String) {
+        var full: [ASCII.Code] = []
+        var short: [ASCII.Code] = []
+        IETF.RFC.`4648`.Base16.encode(value, into: &full)
+        IETF.RFC.`4648`.Base16.encode(value, into: &short, width: .trimmed)
+
+        #expect(text(full) == fixed)
+        #expect(text(short) == trimmed)
+    }
+
+    @Test func `one code or two stand for a value`() {
+        #expect(IETF.RFC.`4648`.Base16.decode(nibble: .C) == 12)
+        #expect(IETF.RFC.`4648`.Base16.decode(nibble: .G) == nil)
+        #expect(IETF.RFC.`4648`.Base16.decode(high: .`6`, low: .F) == 0x6F)
+        #expect(IETF.RFC.`4648`.Base16.decode(high: .`6`, low: .G) == nil)
+    }
+
+    @Test(arguments: [
+        "DEAD", "dead", "DeAd", "0xDEAD", "0XDEAD", "0xde ad", "DE AD", "DE\nAD", "DE\tAD", " DEAD", "0x DEAD", "0 xDEAD",
+    ])
+    func `case, prefix and whitespace do not change what is read`(input: String) throws {
+        #expect(IETF.RFC.`4648`.Base16.decode(input) == octets([0xDE, 0xAD]))
+        #expect(IETF.RFC.`4648`.Base16.decode(try codes(input)) == octets([0xDE, 0xAD]))
+    }
+
+    @Test(arguments: ["6", "666", "6g", "g6", "66=", "66==", "0x6", "0 12", "0", "66-6F", "é6", "GGGG", "FF!!", "#FF5733"])
+    func `text that is not hex is refused`(input: String) {
+        #expect(IETF.RFC.`4648`.Base16.decode(input) == nil)
+    }
+
+    @Test(arguments: [(" 0123", "0123"), (" 1234", "1234")])
+    func `leading whitespace does not change which digits pair up`(spaced: String, bare: String) {
+        #expect(IETF.RFC.`4648`.Base16.decode(spaced) == IETF.RFC.`4648`.Base16.decode(bare))
+    }
+
+    @Test func `a prefix is read only when it is accepted`() throws {
+        #expect(IETF.RFC.`4648`.Base16.decode("0xff", prefix: .rejected) == nil)
+        #expect(IETF.RFC.`4648`.Base16.decode("00ff", prefix: .rejected) == octets([0x00, 0xFF]))
+        #expect(IETF.RFC.`4648`.Base16.decode(try codes("0xff")) == octets([0xFF]))
+    }
+
+    @Test func `codes are decoded into a buffer, and an odd count fails`() throws {
+        var buffer: [Byte] = []
+        let decoded = IETF.RFC.`4648`.Base16.decode(try codes(Self.encoded), into: &buffer)
+        let odd = IETF.RFC.`4648`.Base16.decode(try codes("abc"), into: &buffer)
+
+        #expect(decoded)
+        #expect(odd == false)
+    }
+
+    @Test func `an integer is read when the bytes fill its width exactly`() throws {
+        let value: UInt32? = IETF.RFC.`4648`.Base16.decode(try codes("0xDEADBEEF"))
+        let narrow: UInt32? = IETF.RFC.`4648`.Base16.decode(try codes("BEEF"))
+        let wide: UInt8? = IETF.RFC.`4648`.Base16.decode(try codes("BEEF"))
+        let empty: UInt32? = IETF.RFC.`4648`.Base16.decode([ASCII.Code]())
+
+        #expect(value == 0xDEAD_BEEF)
+        #expect(narrow == nil)
+        #expect(wide == nil)
+        #expect(empty == nil)
+    }
+
+    @Test func `the wrapper of bytes encodes them in every form`() {
+        var buffer: [ASCII.Code] = []
+        Self.bytes.hex.encode(into: &buffer)
+
+        #expect(text(buffer) == Self.encoded)
+        #expect(Self.bytes.hex.encoded() == Self.encoded)
+        #expect(Self.bytes.hex() == Self.encoded)
+        #expect(Self.bytes.hex(case: .upper) == "666F6F62")
+    }
+
+    @Test func `the wrapper of codes decodes them`() throws {
+        let wrapper = try codes(Self.encoded).hex
+        var buffer: [Byte] = []
+        let decoded = wrapper.decode(into: &buffer)
+
+        #expect(decoded)
+        #expect(buffer == Self.bytes)
+        #expect(wrapper.decoded() == Self.bytes)
+        #expect(wrapper.decoded(as: UInt32.self) == 0x666F_6F62)
+    }
+
+    @Test func `the wrapper of text decodes it, and refuses what is not hex`() {
+        var buffer: [Byte] = []
+        let decoded = Self.encoded.hex.decode(into: &buffer)
+        let refused = "é".hex.decode(into: &buffer)
+
+        #expect(decoded)
+        #expect(refused == false)
+        #expect(buffer == Self.bytes)
+        #expect(Self.encoded.hex.decoded() == Self.bytes)
+        #expect(Self.encoded.hex.decoded(as: UInt32.self) == 0x666F_6F62)
+        #expect("é".hex.decoded(as: UInt32.self) == nil)
+        #expect("66-6F".hex.decoded() == nil)
+    }
+}

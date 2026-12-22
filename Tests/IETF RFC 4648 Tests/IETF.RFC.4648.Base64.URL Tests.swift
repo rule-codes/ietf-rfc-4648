@@ -1,0 +1,155 @@
+import ASCII
+import IETF_RFC_4648
+import Testing
+
+private func octets(_ values: [UInt8]) -> [Byte] { values.map(Byte.init(bitPattern:)) }
+private func octets(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPattern:)) }
+private func codes(_ text: String) throws -> [ASCII.Code] { try text.utf8.map { try ASCII.Code(Byte(bitPattern: $0)) } }
+private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(\.underlying), as: UTF8.self) }
+
+@Suite struct `IETF.RFC.4648.Base64.URL Tests` {
+    static let bytes = octets("foob")
+    static let encoded = "Zm9vYg"
+
+    @Test(arguments: [
+        ("", "", ""),
+        ("f", "Zg==", "Zg"),
+        ("fo", "Zm8=", "Zm8"),
+        ("foo", "Zm9v", "Zm9v"),
+        ("foob", "Zm9vYg==", "Zm9vYg"),
+        ("fooba", "Zm9vYmE=", "Zm9vYmE"),
+        ("foobar", "Zm9vYmFy", "Zm9vYmFy"),
+    ])
+    func `the RFC 4648 section 10 vectors, encoded and decoded`(input: String, padded: String, unpadded: String) {
+        let bytes = octets(input)
+        let withPadding: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(bytes, padding: .included)
+        let withoutPadding: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(bytes, padding: .omitted)
+
+        #expect(text(withPadding) == padded)
+        #expect(text(withoutPadding) == unpadded)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(padded) == bytes)
+    }
+
+    @Test func `the alphabet is the one of the RFC`() {
+        #expect(text(IETF.RFC.`4648`.Base64.URL.encodingTable.encode) == "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
+    }
+
+    @Test func `bytes are appended to a buffer, padded as the form asks`() {
+        var buffer: [ASCII.Code] = []
+        IETF.RFC.`4648`.Base64.URL.encode(Self.bytes, into: &buffer)
+
+        #expect(text(buffer) == Self.encoded)
+    }
+
+    @Test func `one code stands for its value`() {
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(sextet: .Z) == 25)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(sextet: .equalsSign) == nil)
+    }
+
+    @Test func `codes are decoded into a buffer`() throws {
+        var buffer: [Byte] = []
+        let decoded = IETF.RFC.`4648`.Base64.URL.decode(try codes(Self.encoded), into: &buffer)
+
+        #expect(decoded)
+        #expect(buffer == Self.bytes)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(try codes(Self.encoded)) == Self.bytes)
+    }
+
+    @Test func `an integer is read when the bytes fill its width exactly`() throws {
+        let encoded = try codes(String.base64.url(UInt32(123_456)))
+        let value: UInt32? = IETF.RFC.`4648`.Base64.URL.decode(encoded)
+        let narrow: UInt8? = IETF.RFC.`4648`.Base64.URL.decode(encoded)
+        let wide: UInt64? = IETF.RFC.`4648`.Base64.URL.decode(encoded)
+        let empty: UInt32? = IETF.RFC.`4648`.Base64.URL.decode([ASCII.Code]())
+
+        #expect(value == 123_456)
+        #expect(narrow == nil)
+        #expect(wide == nil)
+        #expect(empty == nil)
+    }
+
+    @Test func `the wrapper of bytes encodes them in every form`() {
+        let wrapper = IETF.RFC.`4648`.Base64.URL.Wrapper(Self.bytes)
+        var buffer: [ASCII.Code] = []
+        wrapper.encode(into: &buffer)
+
+        #expect(text(buffer) == Self.encoded)
+        #expect(wrapper.encoded() == Self.encoded)
+        #expect(wrapper() == Self.encoded)
+    }
+
+    @Test func `the wrapper of codes decodes them`() throws {
+        let wrapper = IETF.RFC.`4648`.Base64.URL.Wrapper(try codes(Self.encoded))
+        var buffer: [Byte] = []
+        let decoded = wrapper.decode(into: &buffer)
+
+        #expect(decoded)
+        #expect(buffer == Self.bytes)
+        #expect(wrapper.decoded() == Self.bytes)
+        #expect(wrapper.decoded(as: UInt32.self) == 0x666F_6F62)
+    }
+
+    @Test func `the wrapper of text decodes it, and refuses what is not the encoding`() {
+        var buffer: [Byte] = []
+        let decoded = Self.encoded.base64URL.decode(into: &buffer)
+        let refused = "é".base64URL.decode(into: &buffer)
+
+        #expect(decoded)
+        #expect(refused == false)
+        #expect(buffer == Self.bytes)
+        #expect(Self.encoded.base64URL.decoded() == Self.bytes)
+        #expect(Self.encoded.base64URL.decoded(as: UInt32.self) == 0x666F_6F62)
+        #expect("é".base64URL.decoded(as: UInt32.self) == nil)
+        #expect("!!!!".base64URL.decoded() == nil)
+    }
+
+    @Test(arguments: ["Zm9v\nYmFy"])
+    func `lenient decoding skips whitespace`(input: String) {
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == octets("foobar"))
+    }
+
+    @Test(arguments: ["Zg=", "Zg===", "Zm8==", "Zm9v=", "Zm9vYg=", "=", "Z", "Zm9vY", "++__", "//__", "Zg+A", "Zg/A", "Zm9v!", "Zm9v!!!!", "Zm9vé"])
+    func `text that is not the encoding is refused`(input: String) {
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == nil)
+    }
+
+    @Test(arguments: [("Zg", "Zg=="), ("Zm8", "Zm8="), ("Zm9vYg", "Zm9vYg==")])
+    func `padded and unpadded text read alike, strictly too`(unpadded: String, padded: String) throws {
+        let bytes = try #require(IETF.RFC.`4648`.Base64.URL.decode(unpadded))
+
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(padded) == bytes)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(unpadded, strictness: .strict) == bytes)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(padded, strictness: .strict) == bytes)
+    }
+
+    @Test func `the JWT header of an HS256 token has no padding and only URL-safe characters`() {
+        let header = octets(#"{"alg":"HS256","typ":"JWT"}"#)
+        let encoded = String.base64.url(header)
+
+        #expect(encoded == "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9")
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(encoded) == header)
+    }
+
+    @Test(arguments: [
+        ([0x00, 0x00, 0x00] as [UInt8], "AAAA"),
+        ([0xFB, 0xEF, 0xFF] as [UInt8], "--__"),
+        ([0xFF, 0xFF] as [UInt8], "__8"),
+        ([0x00, 0xFF, 0x80, 0x7F, 0x3E, 0x3F] as [UInt8], "AP-Afz4_"),
+        ([0xFF, 0xEF, 0xFF, 0xEF] as [UInt8], "_-__7w"),
+    ])
+    func `bytes at the ends of their range are encoded`(values: [UInt8], expected: String) {
+        let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(octets(values))
+
+        #expect(text(encoded) == expected)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(expected) == octets(values))
+    }
+
+    @Test(arguments: [1, 2, 3, 4, 5, 10, 20, 50, 100, 1400])
+    func `any length survives a round trip`(size: Int) {
+        let bytes = octets((0..<size).map { UInt8($0 % 256) })
+        let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(bytes)
+
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(encoded) == bytes)
+    }
+
+}
