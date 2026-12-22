@@ -51,11 +51,7 @@ let package = Package(
         .target(
             name: "IETF RFC 4648 Foundation Integration",
             dependencies: [
-                .target(name: "IETF RFC 4648"),
-                .product(
-                    name: "Standard Library Extensions",
-                    package: "standard-library-extensions"
-                ),
+                .target(name: "IETF RFC 4648")
             ]
         ),
         .testTarget(
