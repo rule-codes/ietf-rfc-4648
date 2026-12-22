@@ -9,6 +9,7 @@ extension `IETF.RFC.4648.Base64 Tests` {
         func `bytes are written as padded Base64 text and read back`(input: String, expected: String) throws {
             let value = IETF.RFC.`4648`.Base64.Bytes(bytes: input.utf8.map(Byte.init(bitPattern:)))
             #expect(value.text == expected)
+            #expect("\(value)" == expected)
             #expect(try IETF.RFC.`4648`.Base64.Bytes(expected) == value)
         }
 

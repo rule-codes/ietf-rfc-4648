@@ -2,16 +2,11 @@ public import ASCII
 
 extension IETF.RFC.`4648` {
 
-    @frozen public struct EncodingTable: Sendable {
+    @frozen public struct EncodingTable {
 
         public let encode: [ASCII.Code]
 
         public let decode: [UInt8?]
-
-        public init(encode: [ASCII.Code], decode: [UInt8?]) {
-            self.encode = encode
-            self.decode = decode
-        }
 
         public init(encode: [ASCII.Code], `case`: Sensitivity = .matched) {
             self.encode = encode
@@ -33,3 +28,6 @@ extension IETF.RFC.`4648` {
         }
     }
 }
+
+extension IETF.RFC.`4648`.EncodingTable: Swift.Equatable {}
+extension IETF.RFC.`4648`.EncodingTable: Swift.Hashable {}

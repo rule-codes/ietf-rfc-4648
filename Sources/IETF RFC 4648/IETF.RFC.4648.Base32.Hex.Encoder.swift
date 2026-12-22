@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`4648`.Base32.Hex {
 
-    @frozen public struct Encoder: Sendable {
+    @frozen public struct Encoder {
         @inlinable
         public init() {}
     }
@@ -27,3 +27,6 @@ extension IETF.RFC.`4648`.Base32.Hex.Encoder {
         callAsFunction(IETF.RFC.`4648`.BigEndian(value), padding: padding)
     }
 }
+
+extension IETF.RFC.`4648`.Base32.Hex.Encoder: Swift.Equatable {}
+extension IETF.RFC.`4648`.Base32.Hex.Encoder: Swift.Hashable {}

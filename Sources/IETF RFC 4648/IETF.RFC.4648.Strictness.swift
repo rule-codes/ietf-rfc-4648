@@ -1,6 +1,6 @@
 extension IETF.RFC.`4648` {
 
-    @frozen public struct Strictness: Sendable, Hashable {
+    @frozen public struct Strictness: Hashable {
 
         public var rejectWhitespace: Bool
 

@@ -10,28 +10,6 @@ extension IETF.RFC.`4648`.Base16 {
 }
 
 extension IETF.RFC.`4648`.Base16 {
-    public static let encodingTable = IETF.RFC.`4648`.EncodingTable(
-        encode: (0...15).map { nibble in
-            guard let code = ASCII.Hexadecimal.code(UInt8(nibble), case: .lower) else {
-                preconditionFailure("0...15 are all valid hexadecimal digits")
-            }
-            return code
-        },
-        case: .ignored
-    )
-
-    public static let encodingTableUppercase = IETF.RFC.`4648`.EncodingTable(
-        encode: (0...15).map { nibble in
-            guard let code = ASCII.Hexadecimal.code(UInt8(nibble), case: .upper) else {
-                preconditionFailure("0...15 are all valid hexadecimal digits")
-            }
-            return code
-        },
-        case: .ignored
-    )
-}
-
-extension IETF.RFC.`4648`.Base16 {
     @inlinable
     public static func encode<Buffer: RangeReplaceableCollection, T: FixedWidthInteger>(
         _ value: T,
@@ -48,7 +26,7 @@ extension IETF.RFC.`4648`.Base16 {
 
             guard let code = ASCII.Hexadecimal.code(UInt8(nibble), case: `case`)
             else {
-                preconditionFailure("a masked nibble is always a valid hexadecimal digit")
+                preconditionFailure()
             }
 
             if width == .trimmed {
@@ -274,7 +252,7 @@ extension IETF.RFC.`4648`.Base16 {
             guard let high = ASCII.Hexadecimal.code(byte.bitPattern >> 4, case: `case`),
                 let low = ASCII.Hexadecimal.code(byte.bitPattern & 0x0F, case: `case`)
             else {
-                preconditionFailure("a nibble is always a valid hexadecimal digit")
+                preconditionFailure()
             }
             emit(high)
             emit(low)

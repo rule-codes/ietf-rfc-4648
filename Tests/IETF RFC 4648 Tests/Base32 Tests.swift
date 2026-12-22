@@ -1,3 +1,4 @@
+import ASCII
 import IETF_RFC_4648
 import Testing
 
@@ -264,5 +265,61 @@ extension `IETF.RFC.4648.Base32 Tests`.Test.`Edge Case` {
         #expect([Byte](base32Encoded: "MY======") == [Byte](base32Encoded: "MY"))
         #expect([Byte](base32Encoded: "MZXQ====") == [Byte](base32Encoded: "MZXQ"))
         #expect([Byte](base32Encoded: "MY") != nil)
+    }
+}
+
+extension `IETF.RFC.4648.Base32 Tests` {
+    @Suite
+    struct `Entry Points` {
+        static let bytes: [Byte] = "foob".utf8.map(Byte.init(bitPattern:))
+        static let text = "MZXW6YQ="
+        static let codes: [ASCII.Code] = IETF.RFC.`4648`.Base32.encode(bytes)
+
+        @Test
+        func `every way to encode gives the same text`() {
+            var buffer: [ASCII.Code] = []
+            IETF.RFC.`4648`.Base32.encode(Self.bytes, into: &buffer, padding: .included)
+            var wrapped: [ASCII.Code] = []
+            Self.bytes.base32.encode(into: &wrapped, padding: .included)
+
+            #expect(String(decoding: Self.codes.map(\.underlying), as: UTF8.self) == Self.text)
+            #expect(buffer == Self.codes)
+            #expect(wrapped == Self.codes)
+            #expect(Self.bytes.base32(padding: .included) == Self.text)
+            #expect(Self.bytes.base32.encoded(padding: .included) == Self.text)
+        }
+
+        @Test
+        func `every way to decode the codes gives the bytes back`() {
+            var buffer: [Byte] = []
+            var wrapped: [Byte] = []
+
+            #expect(IETF.RFC.`4648`.Base32.decode(Self.codes) == Self.bytes)
+            #expect(IETF.RFC.`4648`.Base32.decode(Self.codes, into: &buffer))
+            #expect(IETF.RFC.`4648`.Base32.decode(Self.codes, as: UInt32.self) == 0x666F_6F62)
+            #expect(Self.codes.base32.decoded() == Self.bytes)
+            #expect(Self.codes.base32.decode(into: &wrapped))
+            #expect(Self.codes.base32.decoded(as: UInt32.self) == 0x666F_6F62)
+            #expect(buffer == Self.bytes)
+            #expect(wrapped == Self.bytes)
+        }
+
+        @Test
+        func `every way to decode the text gives the bytes back`() {
+            var wrapped: [Byte] = []
+
+            #expect(IETF.RFC.`4648`.Base32.decode(Self.text) == Self.bytes)
+            #expect(Self.text.base32.decoded() == Self.bytes)
+            #expect(Self.text.base32.decode(into: &wrapped))
+            #expect(Self.text.base32.decoded(as: UInt32.self) == 0x666F_6F62)
+            #expect(Self.text.base32.isValid)
+            #expect(IETF.RFC.`4648`.Base32.isValid(Self.text))
+            #expect(wrapped == Self.bytes)
+        }
+
+        @Test
+        func `one code stands for its value`() {
+            #expect(IETF.RFC.`4648`.Base32.decode(quintet: .M) == 12)
+        }
     }
 }

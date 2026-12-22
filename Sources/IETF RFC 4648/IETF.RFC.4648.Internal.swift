@@ -59,7 +59,6 @@ extension IETF.RFC.`4648` {
 
         var iterator = bytes.makeIterator()
         var values = IETF.RFC.`4648`.Group()
-        var hasDecodedAny = false
 
         func onlyTrailingWhitespaceRemains() -> Bool {
             while let code = iterator.next() {
@@ -101,7 +100,6 @@ extension IETF.RFC.`4648` {
             if values.isEmpty { return false }
 
             guard values.count >= 2 else { return false }
-            hasDecodedAny = true
 
             if strictness.rejectNonzeroTrailingBits {
                 switch values.count {
@@ -129,7 +127,7 @@ extension IETF.RFC.`4648` {
             }
         }
 
-        return hasDecodedAny || true
+        return true
     }
 }
 
@@ -216,7 +214,6 @@ extension IETF.RFC.`4648` {
 
         var iterator = bytes.makeIterator()
         var values = IETF.RFC.`4648`.Group()
-        var hasDecodedAny = false
 
         func onlyTrailingWhitespaceRemains() -> Bool {
             while let code = iterator.next() {
@@ -258,7 +255,6 @@ extension IETF.RFC.`4648` {
                 values.count == 2 || values.count == 4 || values.count == 5
                     || values.count == 7 || values.count == 8
             else { return false }
-            hasDecodedAny = true
 
             if strictness.rejectNonzeroTrailingBits {
                 switch values.count {
@@ -302,7 +298,7 @@ extension IETF.RFC.`4648` {
             }
         }
 
-        return hasDecodedAny || true
+        return true
     }
 }
 
@@ -325,7 +321,7 @@ extension IETF.RFC.`4648` {
         String(unsafeUninitializedCapacity: capacity) { buffer in
             var count = 0
             body { unit in
-                precondition(count < buffer.count, "more code units than the capacity")
+                precondition(count < buffer.count)
                 unsafe buffer[count] = unit
                 count += 1
             }

@@ -2,7 +2,7 @@ public import Binary
 
 extension IETF.RFC.`4648`.Base64 {
 
-    @frozen public struct Bytes: Hashable, Sendable {
+    @frozen public struct Bytes: Hashable {
 
         public var bytes: [Byte]
 

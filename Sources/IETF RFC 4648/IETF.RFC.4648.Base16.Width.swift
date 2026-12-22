@@ -1,6 +1,6 @@
 extension IETF.RFC.`4648`.Base16 {
 
-    @frozen public enum Width: Sendable, Hashable {
+    @frozen public enum Width: Hashable {
 
         case fixed
 

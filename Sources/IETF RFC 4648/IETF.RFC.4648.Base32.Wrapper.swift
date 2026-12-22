@@ -11,3 +11,7 @@ extension IETF.RFC.`4648`.Base32 {
         }
     }
 }
+
+extension IETF.RFC.`4648`.Base32.Wrapper: Swift.Sendable where Wrapped: Swift.Sendable {}
+extension IETF.RFC.`4648`.Base32.Wrapper: Swift.Equatable where Wrapped: Swift.Equatable {}
+extension IETF.RFC.`4648`.Base32.Wrapper: Swift.Hashable where Wrapped: Swift.Hashable {}

@@ -1,3 +1,4 @@
+import ASCII
 import IETF_RFC_4648
 import Testing
 
@@ -210,6 +211,62 @@ extension `IETF.RFC.4648.Base32.Hex Tests`.Test {
             let value: UInt32? = IETF.RFC.`4648`.Base32.Hex.decode([ASCII.Code]())
             #expect(value == nil)
             #expect(value == UInt32(base32HexEncoded: ""))
+        }
+    }
+}
+
+extension `IETF.RFC.4648.Base32.Hex Tests` {
+    @Suite
+    struct `Entry Points` {
+        static let bytes: [Byte] = "foob".utf8.map(Byte.init(bitPattern:))
+        static let text = "CPNMUOG="
+        static let codes: [ASCII.Code] = IETF.RFC.`4648`.Base32.Hex.encode(bytes)
+
+        @Test
+        func `every way to encode gives the same text`() {
+            var buffer: [ASCII.Code] = []
+            IETF.RFC.`4648`.Base32.Hex.encode(Self.bytes, into: &buffer, padding: .included)
+            var wrapped: [ASCII.Code] = []
+            IETF.RFC.`4648`.Base32.Hex.Wrapper(Self.bytes).encode(into: &wrapped, padding: .included)
+
+            #expect(String(decoding: Self.codes.map(\.underlying), as: UTF8.self) == Self.text)
+            #expect(buffer == Self.codes)
+            #expect(wrapped == Self.codes)
+            #expect(IETF.RFC.`4648`.Base32.Hex.Wrapper(Self.bytes)(padding: .included) == Self.text)
+            #expect(IETF.RFC.`4648`.Base32.Hex.Wrapper(Self.bytes).encoded(padding: .included) == Self.text)
+        }
+
+        @Test
+        func `every way to decode the codes gives the bytes back`() {
+            var buffer: [Byte] = []
+            var wrapped: [Byte] = []
+
+            #expect(IETF.RFC.`4648`.Base32.Hex.decode(Self.codes) == Self.bytes)
+            #expect(IETF.RFC.`4648`.Base32.Hex.decode(Self.codes, into: &buffer))
+            #expect(IETF.RFC.`4648`.Base32.Hex.decode(Self.codes, as: UInt32.self) == 0x666F_6F62)
+            #expect(IETF.RFC.`4648`.Base32.Hex.Wrapper(Self.codes).decoded() == Self.bytes)
+            #expect(IETF.RFC.`4648`.Base32.Hex.Wrapper(Self.codes).decode(into: &wrapped))
+            #expect(IETF.RFC.`4648`.Base32.Hex.Wrapper(Self.codes).decoded(as: UInt32.self) == 0x666F_6F62)
+            #expect(buffer == Self.bytes)
+            #expect(wrapped == Self.bytes)
+        }
+
+        @Test
+        func `every way to decode the text gives the bytes back`() {
+            var wrapped: [Byte] = []
+
+            #expect(IETF.RFC.`4648`.Base32.Hex.decode(Self.text) == Self.bytes)
+            #expect(Self.text.base32Hex.decoded() == Self.bytes)
+            #expect(Self.text.base32Hex.decode(into: &wrapped))
+            #expect(Self.text.base32Hex.decoded(as: UInt32.self) == 0x666F_6F62)
+            #expect(Self.text.base32Hex.isValid)
+            #expect(IETF.RFC.`4648`.Base32.Hex.isValid(Self.text))
+            #expect(wrapped == Self.bytes)
+        }
+
+        @Test
+        func `one code stands for its value`() {
+            #expect(IETF.RFC.`4648`.Base32.Hex.decode(quintet: .C) == 12)
         }
     }
 }

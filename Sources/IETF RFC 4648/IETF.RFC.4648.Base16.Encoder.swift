@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`4648`.Base16 {
 
-    @frozen public struct Encoder: Sendable {
+    @frozen public struct Encoder {
         @inlinable
         public init() {}
     }
@@ -28,3 +28,6 @@ extension IETF.RFC.`4648`.Base16.Encoder {
         IETF.RFC.`4648`.Base16.string(IETF.RFC.`4648`.BigEndian(value), prefix: prefix, case: `case`)
     }
 }
+
+extension IETF.RFC.`4648`.Base16.Encoder: Swift.Equatable {}
+extension IETF.RFC.`4648`.Base16.Encoder: Swift.Hashable {}

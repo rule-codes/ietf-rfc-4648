@@ -1,3 +1,4 @@
+import ASCII
 import IETF_RFC_4648
 import Testing
 
@@ -342,6 +343,83 @@ extension `IETF.RFC.4648.Base16 Tests`.Test {
         func `invalid input is refused`(input: String) {
             #expect([Byte](hexEncoded: input) == nil, "'\(input)' should be refused")
             #expect(input.hex.decoded() == nil, "'\(input)' should be refused")
+        }
+    }
+}
+
+extension `IETF.RFC.4648.Base16 Tests` {
+    @Suite
+    struct `Entry Points` {
+        static let bytes: [Byte] = "foob".utf8.map(Byte.init(bitPattern:))
+        static let text = "666f6f62"
+        static let codes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes)
+
+        @Test
+        func `every way to encode gives the same text`() {
+            var buffer: [ASCII.Code] = []
+            IETF.RFC.`4648`.Base16.encode(Self.bytes, into: &buffer)
+            var wrapped: [ASCII.Code] = []
+            Self.bytes.hex.encode(into: &wrapped)
+
+            #expect(String(decoding: Self.codes.map(\.underlying), as: UTF8.self) == Self.text)
+            #expect(buffer == Self.codes)
+            #expect(wrapped == Self.codes)
+            #expect(Self.bytes.hex() == Self.text)
+            #expect(Self.bytes.hex.encoded() == Self.text)
+        }
+
+        @Test
+        func `every way to decode the codes gives the bytes back`() {
+            var buffer: [Byte] = []
+            var wrapped: [Byte] = []
+
+            #expect(IETF.RFC.`4648`.Base16.decode(Self.codes) == Self.bytes)
+            #expect(IETF.RFC.`4648`.Base16.decode(Self.codes, into: &buffer))
+            #expect(IETF.RFC.`4648`.Base16.decode(Self.codes, as: UInt32.self) == 0x666F_6F62)
+            #expect(Self.codes.hex.decoded() == Self.bytes)
+            #expect(Self.codes.hex.decode(into: &wrapped))
+            #expect(Self.codes.hex.decoded(as: UInt32.self) == 0x666F_6F62)
+            #expect(buffer == Self.bytes)
+            #expect(wrapped == Self.bytes)
+        }
+
+        @Test
+        func `every way to decode the text gives the bytes back`() {
+            var wrapped: [Byte] = []
+
+            #expect(IETF.RFC.`4648`.Base16.decode(Self.text) == Self.bytes)
+            #expect(Self.text.hex.decoded() == Self.bytes)
+            #expect(Self.text.hex.decode(into: &wrapped))
+            #expect(Self.text.hex.decoded(as: UInt32.self) == 0x666F_6F62)
+            #expect(Self.text.hex.isValid)
+            #expect(IETF.RFC.`4648`.Base16.isValid(Self.text))
+            #expect(wrapped == Self.bytes)
+        }
+
+        @Test
+        func `one code stands for its value`() {
+            #expect(IETF.RFC.`4648`.Base16.decode(nibble: .C) == 12)
+        }
+
+        @Test
+        func `two codes stand for one byte`() {
+            #expect(IETF.RFC.`4648`.Base16.decode(high: .`6`, low: .F) == 0x6F)
+        }
+
+        @Test(arguments: [(UInt16(0x00AF), "00af", "af"), (0, "0000", "0")])
+        func `an integer is written at full width or trimmed`(value: UInt16, fixed: String, trimmed: String) {
+            var full: [ASCII.Code] = []
+            var short: [ASCII.Code] = []
+            IETF.RFC.`4648`.Base16.encode(value, into: &full)
+            IETF.RFC.`4648`.Base16.encode(value, into: &short, width: .trimmed)
+
+            #expect(String(decoding: full.map(\.underlying), as: UTF8.self) == fixed)
+            #expect(String(decoding: short.map(\.underlying), as: UTF8.self) == trimmed)
+        }
+
+        @Test
+        func `the base16 accessor of a string reads it as hex does`() {
+            #expect(Self.text.base16.decoded() == Self.bytes)
         }
     }
 }
