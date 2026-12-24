@@ -110,12 +110,12 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
     @Test(arguments: ["MZXW6YTB\nOI======", "MZXW6YTB \tOI======", "MZXW6YTB\t\tOI======", "MZXW6YTB OI======"])
     func `lenient decoding skips whitespace that strict decoding refuses`(input: String) {
-        #expect(IETF.RFC.`4648`.Base32.decode(input) == octets("foobar"))
-        #expect(IETF.RFC.`4648`.Base32.decode(input, strictness: .strict) == nil)
+        #expect(IETF.RFC.`4648`.Base32.decode(input, strictness: .lenient) == octets("foobar"))
+        #expect(IETF.RFC.`4648`.Base32.decode(input) == nil)
     }
 
     @Test func `strict decoding refuses trailing bits that lenient decoding drops`() {
-        #expect(IETF.RFC.`4648`.Base32.decode("AB======") == octets([0x00]))
+        #expect(IETF.RFC.`4648`.Base32.decode("AB======", strictness: .lenient) == octets([0x00]))
         #expect(IETF.RFC.`4648`.Base32.decode("AB======", strictness: .strict) == nil)
         #expect(IETF.RFC.`4648`.Base32.decode("AA======", strictness: .strict) == octets([0x00]))
     }
@@ -160,5 +160,15 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
     @Test func `the wrapper of bytes reaches the extended hex one`() {
         #expect(IETF.RFC.`4648`.Base32.Wrapper(Self.bytes).hex.encoded() == "CPNMUOG=")
+    }
+
+    @Test func `padding can be required or refused`() {
+        #expect(IETF.RFC.`4648`.Base32.decode("MY======", padding: .included) == octets("f"))
+        #expect(IETF.RFC.`4648`.Base32.decode("MY", padding: .included) == nil)
+        #expect(IETF.RFC.`4648`.Base32.decode("MY", padding: .omitted) == octets("f"))
+        #expect(IETF.RFC.`4648`.Base32.decode("MY======", padding: .omitted) == nil)
+        #expect(IETF.RFC.`4648`.Base32.decode("MY") == octets("f"))
+        #expect(IETF.RFC.`4648`.Base32.decode("MY======") == octets("f"))
+        #expect([Byte](base32Encoded: "MY======", padding: .omitted) == nil)
     }
 }

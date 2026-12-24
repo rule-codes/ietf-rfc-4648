@@ -57,8 +57,8 @@ extension IETF.RFC.`4648`.Base64 {
     public static func decode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
         _ bytes: Bytes,
         into buffer: inout Buffer,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
         decode(bytes, strictness: strictness, padding: padding) { buffer.append($0) }
     }
@@ -66,8 +66,8 @@ extension IETF.RFC.`4648`.Base64 {
     @inlinable
     public static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> [Byte]? where Bytes.Element == ASCII.Code {
         var result: [Byte] = []
         result.reserveCapacity((bytes.count * 3) / 4)
@@ -78,8 +78,8 @@ extension IETF.RFC.`4648`.Base64 {
     @inlinable
     public static func decode(
         _ string: some StringProtocol,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> [Byte]? {
         guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
         return decode(codes, strictness: strictness, padding: padding)
@@ -126,16 +126,16 @@ extension IETF.RFC.`4648`.Base64.Wrapper where Wrapped: Swift::Collection, Wrapp
     @discardableResult
     public func decode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> Bool where Buffer.Element == Byte {
         IETF.RFC.`4648`.Base64.decode(wrapped, into: &buffer, strictness: strictness, padding: padding)
     }
 
     @inlinable
     public func decoded(
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> [Byte]? {
         IETF.RFC.`4648`.Base64.decode(wrapped, strictness: strictness, padding: padding)
     }
@@ -151,8 +151,8 @@ extension IETF.RFC.`4648`.Base64.Wrapper where Wrapped: StringProtocol {
     @discardableResult
     public func decode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> Bool where Buffer.Element == Byte {
         guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return false }
         return IETF.RFC.`4648`.Base64.decode(codes, into: &buffer, strictness: strictness, padding: padding)
@@ -160,8 +160,8 @@ extension IETF.RFC.`4648`.Base64.Wrapper where Wrapped: StringProtocol {
 
     @inlinable
     public func decoded(
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included
     ) -> [Byte]? {
         IETF.RFC.`4648`.Base64.decode(wrapped, strictness: strictness, padding: padding)
     }
@@ -186,14 +186,14 @@ extension IETF.RFC.`4648`.Base64 {
     @inlinable
     package static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
-        padding: IETF.RFC.`4648`.Padding = .included,
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .included,
         emitting emit: (Byte) -> Void
     ) -> Bool where Bytes.Element == ASCII.Code {
         IETF.RFC.`4648`.decodeBase64(
             bytes,
             decodeTable: encodingTable.decode,
-            requirePadding: padding == .included,
+            padding: padding,
             strictness: strictness,
             emit
         )

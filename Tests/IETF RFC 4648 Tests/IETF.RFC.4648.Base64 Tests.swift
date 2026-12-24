@@ -106,12 +106,12 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
     @Test(arguments: ["Zm9v\nYmFy", "Zm9v\tYmFy", "Zm9v YmFy", "Zm9v\n\t YmFy", "Zm9v\u{0B}YmFy", "Zm9v\u{0C}YmFy", "Zm9v\r\n\t \u{0B}\u{0C}YmFy"])
     func `lenient decoding skips whitespace that strict decoding refuses`(input: String) {
-        #expect(IETF.RFC.`4648`.Base64.decode(input) == octets("foobar"))
-        #expect(IETF.RFC.`4648`.Base64.decode(input, strictness: .strict) == nil)
+        #expect(IETF.RFC.`4648`.Base64.decode(input, strictness: .lenient) == octets("foobar"))
+        #expect(IETF.RFC.`4648`.Base64.decode(input) == nil)
     }
 
     @Test func `strict decoding refuses trailing bits that lenient decoding drops`() {
-        #expect(IETF.RFC.`4648`.Base64.decode("AB==") == octets([0x00]))
+        #expect(IETF.RFC.`4648`.Base64.decode("AB==", strictness: .lenient) == octets([0x00]))
         #expect(IETF.RFC.`4648`.Base64.decode("AB==", strictness: .strict) == nil)
         #expect(IETF.RFC.`4648`.Base64.decode("AA==", strictness: .strict) == octets([0x00]))
     }
@@ -148,9 +148,9 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     }
 
     @Test(arguments: [("Zg", "f"), ("Zm8", "fo"), ("Zm9v", "foo"), ("Zg==", "f")])
-    func `unpadded text is read only when padding is omitted`(input: String, expected: String) {
-        #expect(IETF.RFC.`4648`.Base64.decode(input, padding: .omitted) == octets(expected))
-        #expect(input.base64.decoded(padding: .omitted) == octets(expected))
+    func `padded and unpadded text is read when padding is optional`(input: String, expected: String) {
+        #expect(IETF.RFC.`4648`.Base64.decode(input, padding: .optional) == octets(expected))
+        #expect(input.base64.decoded(padding: .optional) == octets(expected))
     }
 
     @Test(arguments: ["Zg", "Zm8"])
@@ -158,9 +158,19 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.decode(input) == nil)
     }
 
-    @Test func `an unqualified decode is a lenient one`() {
-        #expect(IETF.RFC.`4648`.Base64.decode("Zm9v YmFy") == IETF.RFC.`4648`.Base64.decode("Zm9v YmFy", strictness: .lenient))
+    @Test func `an unqualified decode is a strict one`() {
+        #expect(IETF.RFC.`4648`.Base64.decode("Zm9v YmFy") == nil)
+        #expect("Zm9v YmFy".base64.decoded() == nil)
+        #expect([Byte](base64Encoded: "Zm9v YmFy") == nil)
         #expect(IETF.RFC.`4648`.Base64.decode("Zm9v YmFy", strictness: .lenient) != nil)
+    }
+
+    @Test func `padding can be required or refused`() {
+        #expect(IETF.RFC.`4648`.Base64.decode("Zg==", padding: .included) == octets("f"))
+        #expect(IETF.RFC.`4648`.Base64.decode("Zg", padding: .included) == nil)
+        #expect(IETF.RFC.`4648`.Base64.decode("Zg", padding: .omitted) == octets("f"))
+        #expect(IETF.RFC.`4648`.Base64.decode("Zg==", padding: .omitted) == nil)
+        #expect(IETF.RFC.`4648`.Base64.decode("Zm9v", padding: .omitted) == octets("foo"))
     }
 
     @Test(arguments: [

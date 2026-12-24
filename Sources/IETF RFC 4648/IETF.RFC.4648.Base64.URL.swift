@@ -57,29 +57,32 @@ extension IETF.RFC.`4648`.Base64.URL {
     public static func decode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
         _ bytes: Bytes,
         into buffer: inout Buffer,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
-        decode(bytes, strictness: strictness) { buffer.append($0) }
+        decode(bytes, strictness: strictness, padding: padding) { buffer.append($0) }
     }
 
     @inlinable
     public static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> [Byte]? where Bytes.Element == ASCII.Code {
         var result: [Byte] = []
         result.reserveCapacity((bytes.count * 3) / 4)
-        guard decode(bytes, into: &result, strictness: strictness) else { return nil }
+        guard decode(bytes, into: &result, strictness: strictness, padding: padding) else { return nil }
         return result
     }
 
     @inlinable
     public static func decode(
         _ string: some StringProtocol,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> [Byte]? {
         guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
-        return decode(codes, strictness: strictness)
+        return decode(codes, strictness: strictness, padding: padding)
     }
 
     @inlinable
@@ -116,14 +119,18 @@ extension IETF.RFC.`4648`.Base64.URL.Wrapper where Wrapped: Swift::Collection, W
     @discardableResult
     public func decode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> Bool where Buffer.Element == Byte {
-        IETF.RFC.`4648`.Base64.URL.decode(wrapped, into: &buffer, strictness: strictness)
+        IETF.RFC.`4648`.Base64.URL.decode(wrapped, into: &buffer, strictness: strictness, padding: padding)
     }
 
     @inlinable
-    public func decoded(strictness: IETF.RFC.`4648`.Strictness = .lenient) -> [Byte]? {
-        IETF.RFC.`4648`.Base64.URL.decode(wrapped, strictness: strictness)
+    public func decoded(
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
+    ) -> [Byte]? {
+        IETF.RFC.`4648`.Base64.URL.decode(wrapped, strictness: strictness, padding: padding)
     }
 
     @inlinable
@@ -137,15 +144,19 @@ extension IETF.RFC.`4648`.Base64.URL.Wrapper where Wrapped: StringProtocol {
     @discardableResult
     public func decode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> Bool where Buffer.Element == Byte {
         guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return false }
-        return IETF.RFC.`4648`.Base64.URL.decode(codes, into: &buffer, strictness: strictness)
+        return IETF.RFC.`4648`.Base64.URL.decode(codes, into: &buffer, strictness: strictness, padding: padding)
     }
 
     @inlinable
-    public func decoded(strictness: IETF.RFC.`4648`.Strictness = .lenient) -> [Byte]? {
-        IETF.RFC.`4648`.Base64.URL.decode(wrapped, strictness: strictness)
+    public func decoded(
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional
+    ) -> [Byte]? {
+        IETF.RFC.`4648`.Base64.URL.decode(wrapped, strictness: strictness, padding: padding)
     }
 
     @inlinable
@@ -168,13 +179,14 @@ extension IETF.RFC.`4648`.Base64.URL {
     @inlinable
     package static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
+        padding: IETF.RFC.`4648`.Padding.Requirement = .optional,
         emitting emit: (Byte) -> Void
     ) -> Bool where Bytes.Element == ASCII.Code {
         IETF.RFC.`4648`.decodeBase64(
             bytes,
             decodeTable: encodingTable.decode,
-            requirePadding: false,
+            padding: padding,
             strictness: strictness,
             emit
         )

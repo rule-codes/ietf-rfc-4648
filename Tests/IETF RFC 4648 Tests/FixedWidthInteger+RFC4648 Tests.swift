@@ -11,7 +11,7 @@ import Testing
         #expect(UInt32(base32Encoded: String.base32(value)) == value)
         #expect(UInt32(base32Encoded: String.base32(value).lowercased()) == value)
         #expect(UInt32(base32HexEncoded: String.base32Hex(value)) == value)
-        #expect(UInt32(hexEncoded: String.hex(value)) == value)
+        #expect(UInt32(hexEncoded: String.hex(value), prefix: .accepted) == value)
         #expect(UInt32(hexEncoded: String.hex(value, prefix: "")) == value)
     }
 
@@ -31,8 +31,9 @@ import Testing
     }
 
     @Test(arguments: ["deadbeef", "0xdeadbeef", "0XDEADBEEF", "0xDEADBEEF", "DEADBEEF"])
-    func `a hex integer may carry a prefix`(text: String) {
-        #expect(UInt32(hexEncoded: text) == 0xDEAD_BEEF)
+    func `a hex integer may carry a prefix when asked to`(text: String) {
+        #expect(UInt32(hexEncoded: text, prefix: .accepted) == 0xDEAD_BEEF)
+        #expect((UInt32(hexEncoded: text) == nil) == text.lowercased().hasPrefix("0x"))
     }
 
     @Test func `the wrong number of bytes gives no integer`() {

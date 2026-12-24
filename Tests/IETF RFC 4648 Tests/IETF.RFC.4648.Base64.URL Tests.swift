@@ -104,8 +104,9 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     }
 
     @Test(arguments: ["Zm9v\nYmFy"])
-    func `lenient decoding skips whitespace`(input: String) {
-        #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == octets("foobar"))
+    func `whitespace is skipped only when asked`(input: String) {
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input, strictness: .lenient) == octets("foobar"))
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == nil)
     }
 
     @Test(arguments: ["Zg=", "Zg===", "Zm8==", "Zm9v=", "Zm9vYg=", "=", "Z", "Zm9vY", "++__", "//__", "Zg+A", "Zg/A", "Zm9v!", "Zm9v!!!!", "Zm9vé"])
@@ -152,4 +153,13 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.URL.decode(encoded) == bytes)
     }
 
+    @Test func `padding can be required or refused`() {
+        #expect(IETF.RFC.`4648`.Base64.URL.decode("Zg==", padding: .included) == octets("f"))
+        #expect(IETF.RFC.`4648`.Base64.URL.decode("Zg", padding: .included) == nil)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode("Zg", padding: .omitted) == octets("f"))
+        #expect(IETF.RFC.`4648`.Base64.URL.decode("Zg==", padding: .omitted) == nil)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode("Zg") == octets("f"))
+        #expect(IETF.RFC.`4648`.Base64.URL.decode("Zg==") == octets("f"))
+        #expect([Byte](base64URLEncoded: "Zg==", padding: .omitted) == nil)
+    }
 }

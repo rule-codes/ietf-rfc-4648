@@ -64,8 +64,8 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         "DEAD", "dead", "DeAd", "0xDEAD", "0XDEAD", "0xde ad", "DE AD", "DE\nAD", "DE\tAD", " DEAD", "0x DEAD", "0 xDEAD",
     ])
     func `case, prefix and whitespace do not change what is read`(input: String) throws {
-        #expect(IETF.RFC.`4648`.Base16.decode(input) == octets([0xDE, 0xAD]))
-        #expect(IETF.RFC.`4648`.Base16.decode(try codes(input)) == octets([0xDE, 0xAD]))
+        #expect(IETF.RFC.`4648`.Base16.decode(input, prefix: .accepted, strictness: .lenient) == octets([0xDE, 0xAD]))
+        #expect(IETF.RFC.`4648`.Base16.decode(try codes(input), prefix: .accepted, strictness: .lenient) == octets([0xDE, 0xAD]))
     }
 
     @Test(arguments: ["6", "666", "6g", "g6", "66=", "66==", "0x6", "0 12", "0", "66-6F", "é6", "GGGG", "FF!!", "#FF5733"])
@@ -75,13 +75,29 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
     @Test(arguments: [(" 0123", "0123"), (" 1234", "1234")])
     func `leading whitespace does not change which digits pair up`(spaced: String, bare: String) {
-        #expect(IETF.RFC.`4648`.Base16.decode(spaced) == IETF.RFC.`4648`.Base16.decode(bare))
+        #expect(IETF.RFC.`4648`.Base16.decode(spaced, strictness: .lenient) == IETF.RFC.`4648`.Base16.decode(bare))
     }
 
     @Test func `a prefix is read only when it is accepted`() throws {
         #expect(IETF.RFC.`4648`.Base16.decode("0xff", prefix: .rejected) == nil)
         #expect(IETF.RFC.`4648`.Base16.decode("00ff", prefix: .rejected) == octets([0x00, 0xFF]))
-        #expect(IETF.RFC.`4648`.Base16.decode(try codes("0xff")) == octets([0xFF]))
+        #expect(IETF.RFC.`4648`.Base16.decode(try codes("0xff"), prefix: .accepted) == octets([0xFF]))
+    }
+
+    @Test func `a prefix is refused unless asked for`() {
+        #expect(IETF.RFC.`4648`.Base16.decode("0x666F") == nil)
+        #expect(IETF.RFC.`4648`.Base16.decode("0x") == nil)
+        #expect("0x666F".hex.decoded() == nil)
+        #expect([Byte](hexEncoded: "0x666F") == nil)
+        #expect([Byte](hexEncoded: "0x666F", prefix: .accepted) == octets([0x66, 0x6F]))
+    }
+
+    @Test(arguments: ["DE AD", "DE\nAD", " DEAD", "DEAD\n"])
+    func `whitespace is skipped only when asked`(input: String) {
+        #expect(IETF.RFC.`4648`.Base16.decode(input) == nil)
+        #expect(input.hex.decoded() == nil)
+        #expect(IETF.RFC.`4648`.Base16.isValid(input) == false)
+        #expect(IETF.RFC.`4648`.Base16.decode(input, strictness: .lenient) == octets([0xDE, 0xAD]))
     }
 
     @Test func `codes are decoded into a buffer, and an odd count fails`() throws {
@@ -94,7 +110,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     }
 
     @Test func `an integer is read when the bytes fill its width exactly`() throws {
-        let value: UInt32? = IETF.RFC.`4648`.Base16.decode(try codes("0xDEADBEEF"))
+        let value: UInt32? = IETF.RFC.`4648`.Base16.decode(try codes("0xDEADBEEF"), prefix: .accepted)
         let narrow: UInt32? = IETF.RFC.`4648`.Base16.decode(try codes("BEEF"))
         let wide: UInt8? = IETF.RFC.`4648`.Base16.decode(try codes("BEEF"))
         let empty: UInt32? = IETF.RFC.`4648`.Base16.decode([ASCII.Code]())

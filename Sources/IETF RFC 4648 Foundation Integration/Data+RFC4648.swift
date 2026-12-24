@@ -55,7 +55,7 @@ extension Data {
     public init?(hexEncoded string: String) {
         guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
         var data = Data()
-        let decoded = IETF.RFC.`4648`.Base16.decode(codes, prefix: .accepted, emitting: { data.append($0.bitPattern) })
+        let decoded = IETF.RFC.`4648`.Base16.decode(codes, emitting: { data.append($0.bitPattern) })
         guard decoded else { return nil }
         self = data
     }

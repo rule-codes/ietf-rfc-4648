@@ -28,8 +28,8 @@ extension FixedWidthInteger {
     }
 
     @inlinable
-    public init?(hexEncoded string: some StringProtocol) {
-        guard let bytes = IETF.RFC.`4648`.Base16.decode(string, prefix: .accepted) else { return nil }
+    public init?(hexEncoded string: some StringProtocol, prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected) {
+        guard let bytes = IETF.RFC.`4648`.Base16.decode(string, prefix: prefix) else { return nil }
         self.init(bytes: bytes, endianness: .big)
     }
 }

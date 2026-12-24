@@ -39,7 +39,7 @@ extension IETF.RFC.`4648`.Base16 {
     @inlinable
     public static func isValid(_ string: some StringProtocol) -> Bool {
         guard let codes = IETF.RFC.`4648`.codes(of: string) else { return false }
-        return decode(codes, prefix: .accepted) { _ in }
+        return decode(codes) { _ in }
     }
 }
 

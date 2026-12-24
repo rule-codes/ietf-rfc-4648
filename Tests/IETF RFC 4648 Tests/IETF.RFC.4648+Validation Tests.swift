@@ -3,15 +3,15 @@ import Testing
 
 @Suite struct `IETF.RFC.4648+Validation Tests` {
     @Test(arguments: [
-        "", "Zg==", "Zm8=", "Zm9v", "Zm9vYg==", "Zm9vYmE=", "Zm9vYmFy", "Zm9v\nYmFy", "Zm9v YmFy", "Zm9v\tYmFy",
+        "", "Zg==", "Zm8=", "Zm9v", "Zm9vYg==", "Zm9vYmE=", "Zm9vYmFy",
         "VGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZw==",
     ])
-    func `Base64 text is valid, also with whitespace`(text: String) {
+    func `Base64 text is valid`(text: String) {
         #expect(IETF.RFC.`4648`.Base64.isValid(text))
         #expect(text.base64.isValid)
     }
 
-    @Test(arguments: ["!@#$", "Zm9", "====", "Z!9v", "Zm9v===", "Zm9v🚀", "!!!!"])
+    @Test(arguments: ["!@#$", "Zm9", "====", "Z!9v", "Zm9v===", "Zm9v🚀", "!!!!", "Zm9v\nYmFy", "Zm9v YmFy", "Zm9v\tYmFy"])
     func `text that is not Base64 is invalid`(text: String) {
         #expect(IETF.RFC.`4648`.Base64.isValid(text) == false)
         #expect(text.base64.isValid == false)
@@ -53,13 +53,13 @@ import Testing
         #expect(text.base32Hex.isValid == false)
     }
 
-    @Test(arguments: ["", "00", "ff", "FF", "deadbeef", "DEADBEEF", "0xdeadbeef", "0xDEADBEEF", "0XDEADBEEF", "0123456789ABCDEF", "0123456789abcdef"])
-    func `hex text is valid, with or without a prefix`(text: String) {
+    @Test(arguments: ["", "00", "ff", "FF", "deadbeef", "DEADBEEF", "0123456789ABCDEF", "0123456789abcdef"])
+    func `hex text is valid in either case`(text: String) {
         #expect(IETF.RFC.`4648`.Base16.isValid(text))
         #expect(text.hex.isValid)
     }
 
-    @Test(arguments: ["ghijk", "xyz", "fff", "!@#$", "dead你好"])
+    @Test(arguments: ["ghijk", "xyz", "fff", "!@#$", "dead你好", "0xdeadbeef", "0XDEADBEEF", "dead beef"])
     func `text that is not hex is invalid`(text: String) {
         #expect(IETF.RFC.`4648`.Base16.isValid(text) == false)
         #expect(text.hex.isValid == false)

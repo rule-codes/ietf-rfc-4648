@@ -51,8 +51,8 @@ extension IETF.RFC.`4648` {
     package static func decodeBase64<Bytes: Swift::Collection>(
         _ bytes: Bytes,
         decodeTable: [UInt8?],
-        requirePadding: Bool,
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
+        padding: IETF.RFC.`4648`.Padding.Requirement,
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
         _ emit: (Byte) -> Void
     ) -> Bool where Bytes.Element == ASCII.Code {
         guard !bytes.isEmpty else { return true }
@@ -92,7 +92,9 @@ extension IETF.RFC.`4648` {
 
             if totalChars == 0 { break }
 
-            if requirePadding || paddingCount > 0 {
+            if paddingCount > 0 && padding == .omitted { return false }
+
+            if padding == .included || paddingCount > 0 {
 
                 if totalChars != 4 { return false }
             }
@@ -207,7 +209,8 @@ extension IETF.RFC.`4648` {
     package static func decodeBase32<Bytes: Swift::Collection>(
         _ bytes: Bytes,
         decodeTable: [UInt8?],
-        strictness: IETF.RFC.`4648`.Strictness = .lenient,
+        padding: IETF.RFC.`4648`.Padding.Requirement,
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
         _ emit: (Byte) -> Void
     ) -> Bool where Bytes.Element == ASCII.Code {
         guard !bytes.isEmpty else { return true }
@@ -247,7 +250,12 @@ extension IETF.RFC.`4648` {
 
             if totalChars == 0 { break }
 
-            if paddingCount > 0 && totalChars != 8 { return false }
+            if paddingCount > 0 && padding == .omitted { return false }
+
+            if padding == .included || paddingCount > 0 {
+
+                if totalChars != 8 { return false }
+            }
 
             if values.isEmpty { return false }
 

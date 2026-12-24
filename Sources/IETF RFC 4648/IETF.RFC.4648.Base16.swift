@@ -89,15 +89,17 @@ extension IETF.RFC.`4648`.Base16 {
     public static func decode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
         _ bytes: Bytes,
         into buffer: inout Buffer,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
-        decode(bytes, prefix: prefix) { buffer.append($0) }
+        decode(bytes, prefix: prefix, strictness: strictness) { buffer.append($0) }
     }
 
     @inlinable
     package static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted,
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict,
         emitting emit: (Byte) -> Void
     ) -> Bool where Bytes.Element == ASCII.Code {
         guard !bytes.isEmpty else { return true }
@@ -106,7 +108,7 @@ extension IETF.RFC.`4648`.Base16 {
 
         func nextSignificant() -> ASCII.Code? {
             while let code = iterator.next() {
-                if !IETF.RFC.`4648`.isWhitespace(code) { return code }
+                if strictness.rejectWhitespace || !IETF.RFC.`4648`.isWhitespace(code) { return code }
             }
             return nil
         }
@@ -144,28 +146,30 @@ extension IETF.RFC.`4648`.Base16 {
     @inlinable
     public static func decode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> [Byte]? where Bytes.Element == ASCII.Code {
         var result: [Byte] = []
         result.reserveCapacity(bytes.count / 2)
-        guard decode(bytes, into: &result, prefix: prefix) else { return nil }
+        guard decode(bytes, into: &result, prefix: prefix, strictness: strictness) else { return nil }
         return result
     }
 
     @inlinable
     public static func decode(
         _ string: some StringProtocol,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> [Byte]? {
         guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
-        return decode(codes, prefix: prefix)
+        return decode(codes, prefix: prefix, strictness: strictness)
     }
 
     @inlinable
     public static func decode<Bytes: Swift::Collection, T: FixedWidthInteger>(
         _ bytes: Bytes,
         as type: T.Type = T.self,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected
     ) -> T? where Bytes.Element == ASCII.Code {
         IETF.RFC.`4648`.integer(T.self) { emit in decode(bytes, prefix: prefix, emitting: emit) }
     }
@@ -196,20 +200,24 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: Swift::Collection, Wrapp
     @discardableResult
     public func decode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> Bool where Buffer.Element == Byte {
-        IETF.RFC.`4648`.Base16.decode(wrapped, into: &buffer, prefix: prefix)
+        IETF.RFC.`4648`.Base16.decode(wrapped, into: &buffer, prefix: prefix, strictness: strictness)
     }
 
     @inlinable
-    public func decoded(prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted) -> [Byte]? {
-        IETF.RFC.`4648`.Base16.decode(wrapped, prefix: prefix)
+    public func decoded(
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
+    ) -> [Byte]? {
+        IETF.RFC.`4648`.Base16.decode(wrapped, prefix: prefix, strictness: strictness)
     }
 
     @inlinable
     public func decoded<T: FixedWidthInteger>(
         as type: T.Type = T.self,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected
     ) -> T? {
         IETF.RFC.`4648`.Base16.decode(wrapped, as: type, prefix: prefix)
     }
@@ -220,21 +228,25 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: StringProtocol {
     @discardableResult
     public func decode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> Bool where Buffer.Element == Byte {
         guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return false }
-        return IETF.RFC.`4648`.Base16.decode(codes, into: &buffer, prefix: prefix)
+        return IETF.RFC.`4648`.Base16.decode(codes, into: &buffer, prefix: prefix, strictness: strictness)
     }
 
     @inlinable
-    public func decoded(prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted) -> [Byte]? {
-        IETF.RFC.`4648`.Base16.decode(wrapped, prefix: prefix)
+    public func decoded(
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
+        strictness: IETF.RFC.`4648`.Strictness = .strict
+    ) -> [Byte]? {
+        IETF.RFC.`4648`.Base16.decode(wrapped, prefix: prefix, strictness: strictness)
     }
 
     @inlinable
     public func decoded<T: FixedWidthInteger>(
         as type: T.Type = T.self,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .accepted
+        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected
     ) -> T? {
         guard let codes = IETF.RFC.`4648`.codes(of: wrapped) else { return nil }
         return IETF.RFC.`4648`.Base16.decode(codes, as: type, prefix: prefix)
