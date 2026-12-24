@@ -1,4 +1,4 @@
-import ASCII
+import ASCII_Code
 import Foundation
 import IETF_RFC_4648
 import Testing

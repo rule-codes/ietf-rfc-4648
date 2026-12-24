@@ -1,4 +1,4 @@
-import ASCII
+import ASCII_Code
 public import Binary
 
 extension IETF.RFC.`4648`.Base64.URL {

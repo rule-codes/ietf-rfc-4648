@@ -42,7 +42,7 @@ let package = Package(
                     package: "standard-library-extensions"
                 ),
                 .product(name: "Binary", package: "binary"),
-                .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Code", package: "ascii"),
             ],
             swiftSettings: [
                 .enableExperimentalFeature("Lifetimes")
@@ -58,7 +58,7 @@ let package = Package(
             name: "IETF RFC 4648 Tests",
             dependencies: [
                 .target(name: "IETF RFC 4648"),
-                .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Code", package: "ascii"),
             ]
         ),
         .testTarget(
