@@ -1,4 +1,5 @@
 import ASCII_Code
+import Binary
 import Foundation
 import IETF_RFC_4648
 import Testing
@@ -32,7 +33,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     }
 
     @Test func `the alphabet is the one of the RFC`() {
-        #expect(text(IETF.RFC.`4648`.Base64.encodingTable.encode) == "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
+        #expect(IETF.RFC.`4648`.Base64.alphabet.symbols == [Byte](utf8: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"))
     }
 
     @Test func `bytes are appended to a buffer, padded as the form asks`() {

@@ -1,3 +1,5 @@
+public import Binary
+
 extension IETF.RFC.`4648`.Base64 {
 
     @inlinable
@@ -34,8 +36,7 @@ extension IETF.RFC.`4648`.Base16 {
 
     @inlinable
     public static func isValid(_ string: some StringProtocol) -> Bool {
-        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return false }
-        return decode(codes) { _ in }
+        alphabet.read(string, strictness: .strict, padding: .absent) { _ in } == nil
     }
 }
 

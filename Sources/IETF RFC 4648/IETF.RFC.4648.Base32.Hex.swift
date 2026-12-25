@@ -11,13 +11,8 @@ extension IETF.RFC.`4648`.Base32.Hex {
 }
 
 extension IETF.RFC.`4648`.Base32.Hex {
-    public static let encodingTable = IETF.RFC.`4648`.EncodingTable(
-        encode: [
-            .`0`, .`1`, .`2`, .`3`, .`4`, .`5`, .`6`, .`7`,
-            .`8`, .`9`, .A, .B, .C, .D, .E, .F,
-            .G, .H, .I, .J, .K, .L, .M, .N,
-            .O, .P, .Q, .R, .S, .T, .U, .V,
-        ] as [ASCII.Code],
+    public static let alphabet = Binary.Base.`32`.Alphabet(
+        "0123456789ABCDEFGHIJKLMNOPQRSTUV",
         case: .ignored
     )
 }
@@ -29,7 +24,7 @@ extension IETF.RFC.`4648`.Base32.Hex {
         into buffer: inout Buffer,
         padding: IETF.RFC.`4648`.Padding = .included
     ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
-        unsafe encodingTable.write(bytes, padding: padding) { unsafe buffer.append(contentsOf: $0.bindMemory(to: ASCII.Code.self)) }
+        alphabet.append(bytes, to: &buffer, padding: padding)
     }
 
     @inlinable
@@ -37,14 +32,14 @@ extension IETF.RFC.`4648`.Base32.Hex {
         _ bytes: Bytes,
         padding: IETF.RFC.`4648`.Padding = .included
     ) -> [ASCII.Code] where Bytes.Element == Byte {
-        encodingTable.codes(of: bytes, padding: padding)
+        alphabet.codes(of: bytes, padding: padding)
     }
 }
 
 extension IETF.RFC.`4648`.Base32.Hex {
     @inlinable
     public static func decode(quintet: ASCII.Code) -> UInt8? {
-        encodingTable.value(of: quintet)
+        alphabet.value(of: quintet.byte)
     }
 
     @inlinable
@@ -55,8 +50,8 @@ extension IETF.RFC.`4648`.Base32.Hex {
         strictness: IETF.RFC.`4648`.Strictness = .strict,
         padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
-        unsafe encodingTable.read(bytes, strictness: strictness, padding: padding) { bytes in
-            unsafe buffer.append(contentsOf: bytes.bindMemory(to: Byte.self))
+        alphabet.read(bytes, strictness: strictness, padding: padding.rule) { bytes in
+            bytes.withUnsafeBufferPointer { unsafe buffer.append(contentsOf: $0) }
         } == nil
     }
 
@@ -75,7 +70,7 @@ extension IETF.RFC.`4648`.Base32.Hex {
         strictness: IETF.RFC.`4648`.Strictness = .strict,
         padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> [Byte]? {
-        Self.bytes(of: string.utf8, strictness: strictness, padding: padding)
+        Self.bytes(of: string, strictness: strictness, padding: padding)
     }
 
     @inlinable
@@ -83,7 +78,7 @@ extension IETF.RFC.`4648`.Base32.Hex {
         _ bytes: Bytes,
         as type: T.Type = T.self
     ) -> T? where Bytes.Element == ASCII.Code {
-        encodingTable.integer(of: bytes, strictness: .strict, padding: .optional)
+        alphabet.integer(of: bytes, padding: IETF.RFC.`4648`.Padding.Requirement.optional.rule)
     }
 }
 
@@ -140,10 +135,10 @@ extension IETF.RFC.`4648`.Base32.Hex.Wrapper where Wrapped: StringProtocol {
         strictness: IETF.RFC.`4648`.Strictness = .strict,
         padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> Bool where Buffer.Element == Byte {
-        guard IETF.RFC.`4648`.codes(of: wrapped) != nil else { return false }
-        let table = IETF.RFC.`4648`.Base32.Hex.encodingTable
-        return unsafe table.read(wrapped.utf8, strictness: strictness, padding: padding) { bytes in
-            unsafe buffer.append(contentsOf: bytes.bindMemory(to: Byte.self))
+        guard IETF.RFC.`4648`.isASCII(wrapped) else { return false }
+        let alphabet = IETF.RFC.`4648`.Base32.Hex.alphabet
+        return alphabet.read(wrapped, strictness: strictness, padding: padding.rule) { bytes in
+            bytes.withUnsafeBufferPointer { unsafe buffer.append(contentsOf: $0) }
         } == nil
     }
 
@@ -165,12 +160,12 @@ extension IETF.RFC.`4648`.Base32.Hex.Wrapper where Wrapped: StringProtocol {
 extension IETF.RFC.`4648`.Base32.Hex {
     @inlinable
     public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal {
-        encodingTable.length(encoding: count, padding: padding)
+        alphabet.length(encoding: count, pad: padding.pad)
     }
 
     @inlinable
     public static func capacity(decoding count: Cardinal) -> Cardinal {
-        encodingTable.capacity(decoding: count)
+        alphabet.capacity(decoding: count)
     }
 
     @inlinable
@@ -180,7 +175,7 @@ extension IETF.RFC.`4648`.Base32.Hex {
         into output: inout Swift::OutputSpan<ASCII.Code>,
         padding: IETF.RFC.`4648`.Padding = .included
     ) {
-        encodingTable.write(bytes, into: &output, padding: padding)
+        alphabet.write(bytes, into: &output, padding: padding)
     }
 
     @inlinable
@@ -191,7 +186,7 @@ extension IETF.RFC.`4648`.Base32.Hex {
         strictness: IETF.RFC.`4648`.Strictness = .strict,
         padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) throws(IETF.RFC.`4648`.Error) {
-        try encodingTable.read(codes, into: &output, strictness: strictness, padding: padding)
+        try alphabet.read(codes, into: &output, strictness: strictness, padding: padding.rule)
     }
 
     @inlinable
@@ -200,19 +195,32 @@ extension IETF.RFC.`4648`.Base32.Hex {
         strictness: IETF.RFC.`4648`.Strictness = .strict,
         padding: IETF.RFC.`4648`.Padding.Requirement = .optional
     ) -> IETF.RFC.`4648`.Error? {
-        unsafe encodingTable.read(text.utf8, strictness: strictness, padding: padding) { _ in }
+        alphabet.read(text, strictness: strictness, padding: padding.rule) { _ in }
     }
 }
 
 extension IETF.RFC.`4648`.Base32.Hex {
     @inlinable
     static func bytes(
-        of codes: some Swift::Collection,
+        of codes: some Swift::Collection<ASCII.Code>,
         strictness: IETF.RFC.`4648`.Strictness,
         padding: IETF.RFC.`4648`.Padding.Requirement
     ) -> [Byte]? {
         do throws(IETF.RFC.`4648`.Error) {
-            return try encodingTable.bytes(of: codes, strictness: strictness, padding: padding)
+            return try alphabet.bytes(of: codes, strictness: strictness, padding: padding.rule)
+        } catch {
+            return nil
+        }
+    }
+
+    @inlinable
+    static func bytes(
+        of text: some StringProtocol,
+        strictness: IETF.RFC.`4648`.Strictness,
+        padding: IETF.RFC.`4648`.Padding.Requirement
+    ) -> [Byte]? {
+        do throws(IETF.RFC.`4648`.Error) {
+            return try alphabet.bytes(of: text, strictness: strictness, padding: padding.rule)
         } catch {
             return nil
         }
@@ -223,6 +231,6 @@ extension IETF.RFC.`4648`.Base32.Hex {
         _ bytes: some Swift::Collection<Byte>,
         padding: IETF.RFC.`4648`.Padding
     ) -> String {
-        encodingTable.text(of: bytes, padding: padding)
+        alphabet.text(of: bytes, padding: padding)
     }
 }

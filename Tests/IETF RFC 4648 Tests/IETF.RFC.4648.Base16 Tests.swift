@@ -1,4 +1,5 @@
 import ASCII_Code
+import Binary
 import IETF_RFC_4648
 import Testing
 
@@ -24,6 +25,10 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(text(uppercase) == upper)
         #expect(IETF.RFC.`4648`.Base16.decode(lower) == bytes)
         #expect(IETF.RFC.`4648`.Base16.decode(upper) == bytes)
+    }
+
+    @Test func `the alphabet is the one of the RFC`() {
+        #expect(IETF.RFC.`4648`.Base16.alphabet.symbols == [Byte](utf8: "0123456789ABCDEF"))
     }
 
     @Test func `every byte is two uppercase digits and decodes back`() {

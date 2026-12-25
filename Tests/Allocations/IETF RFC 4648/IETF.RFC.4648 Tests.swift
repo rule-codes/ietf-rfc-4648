@@ -55,14 +55,6 @@
         }
 
         @Test
-        func `IETF.RFC.4648.EncodingTable.init(encode:case:) builds its decoding table`() {
-            let codes: [ASCII.Code] = [.A, .B]
-            Self.record("IETF.RFC.`4648`.EncodingTable.init(encode:`case`:)", expected: 1) {
-                Benchmark.consume(IETF.RFC.`4648`.EncodingTable(encode: codes))
-            }
-        }
-
-        @Test
         func `IETF.RFC.4648.Base64.encode(_:into:padding:) writes a span in place`() {
             Self.record("IETF.RFC.`4648`.Base64.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
                 Benchmark.consume(

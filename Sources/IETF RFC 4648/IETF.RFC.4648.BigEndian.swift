@@ -26,4 +26,13 @@ extension IETF.RFC.`4648`.BigEndian: RandomAccessCollection {
         let shift = (MemoryLayout<T>.size - 1 - position) * 8
         return Byte(bitPattern: UInt8(truncatingIfNeeded: value >> shift))
     }
+
+    @inlinable
+    package func withContiguousStorageIfAvailable<Result>(
+        _ body: (UnsafeBufferPointer<Byte>) throws -> Result
+    ) rethrows -> Result? {
+        try withUnsafeBytes(of: value.bigEndian) { bytes in
+            try unsafe bytes.withMemoryRebound(to: Byte.self) { try unsafe body($0) }
+        }
+    }
 }

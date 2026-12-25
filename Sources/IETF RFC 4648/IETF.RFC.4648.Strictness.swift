@@ -1,3 +1,6 @@
+import ASCII_Code
+public import Binary
+
 extension IETF.RFC.`4648` {
 
     @frozen public struct Strictness: Hashable {
@@ -25,4 +28,15 @@ extension IETF.RFC.`4648`.Strictness {
         rejectWhitespace: true,
         rejectNonzeroTrailingBits: true
     )
+}
+
+extension IETF.RFC.`4648`.Strictness {
+
+    @inlinable
+    var trailing: Binary.Base.Trailing { rejectNonzeroTrailingBits ? .zero : .any }
+
+    @inlinable
+    func skips(_ byte: Byte) -> Bool {
+        !rejectWhitespace && byte.bitPattern < 0x80 && IETF.RFC.`4648`.isWhitespace(ASCII.Code(unchecked: byte))
+    }
 }

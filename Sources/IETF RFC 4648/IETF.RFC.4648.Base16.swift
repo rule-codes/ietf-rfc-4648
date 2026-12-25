@@ -7,6 +7,18 @@ extension IETF.RFC.`4648` {
 }
 
 extension IETF.RFC.`4648`.Base16 {
+    public static let alphabet = Binary.Base.`16`.Alphabet("0123456789ABCDEF", case: .ignored)
+
+    @usableFromInline
+    static let lowercase = Binary.Base.`16`.Alphabet("0123456789abcdef", case: .ignored)
+
+    @inlinable
+    static func alphabet(_ `case`: ASCII.Case) -> Binary.Base.`16`.Alphabet {
+        switch `case` {
+        case .upper: alphabet
+        case .lower: lowercase
+        }
+    }
 }
 
 extension IETF.RFC.`4648`.Base16 {
@@ -17,30 +29,8 @@ extension IETF.RFC.`4648`.Base16 {
         `case`: ASCII.Case = .upper,
         width: IETF.RFC.`4648`.Base16.Width = .fixed
     ) where Buffer.Element == ASCII.Code {
-        let nibbleCount = T.bitWidth / 4
-
-        var foundNonZero = false
-
-        for i in (0..<nibbleCount).reversed() {
-            let nibble = Int((value >> (i * 4)) & 0x0F)
-
-            guard let code = ASCII.Hexadecimal.code(UInt8(nibble), case: `case`)
-            else {
-                preconditionFailure()
-            }
-
-            if width == .trimmed {
-                if nibble != 0 {
-                    foundNonZero = true
-                }
-
-                if foundNonZero || i == 0 {
-                    buffer.append(code)
-                }
-            } else {
-                buffer.append(code)
-            }
-        }
+        let zeros = width == .trimmed ? min(value.leadingZeroBitCount / 4, T.bitWidth / 4 - 1) : 0
+        alphabet(`case`).append(IETF.RFC.`4648`.BigEndian(value), to: &buffer, padding: .omitted, dropping: zeros)
     }
 
     @inlinable
@@ -49,14 +39,7 @@ extension IETF.RFC.`4648`.Base16 {
         into buffer: inout Buffer,
         `case`: ASCII.Case = .upper
     ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
-        for byte in bytes {
-            encode(
-                byte.bitPattern,
-                into: &buffer,
-                case: `case`,
-                width: .fixed
-            )
-        }
+        alphabet(`case`).append(bytes, to: &buffer, padding: .omitted)
     }
 
     @inlinable
@@ -73,7 +56,7 @@ extension IETF.RFC.`4648`.Base16 {
 extension IETF.RFC.`4648`.Base16 {
     @inlinable
     public static func decode(nibble: ASCII.Code) -> UInt8? {
-        ASCII.Hexadecimal.value(nibble)
+        alphabet.value(of: nibble.byte)
     }
 
     @inlinable
@@ -92,55 +75,34 @@ extension IETF.RFC.`4648`.Base16 {
         prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
         strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> Bool where Bytes.Element == ASCII.Code, Buffer.Element == Byte {
-        decode(bytes, prefix: prefix, strictness: strictness) { buffer.append($0) }
+        switch prefix {
+        case .rejected: read(bytes, into: &buffer, strictness: strictness)
+        case .accepted: read(digits(of: bytes, strictness: strictness), into: &buffer, strictness: strictness)
+        }
     }
 
     @inlinable
-    package static func decode<Bytes: Swift::Collection>(
-        _ bytes: Bytes,
-        prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
-        strictness: IETF.RFC.`4648`.Strictness = .strict,
-        emitting emit: (Byte) -> Void
-    ) -> Bool where Bytes.Element == ASCII.Code {
-        guard !bytes.isEmpty else { return true }
+    static func digits<Codes: Swift::Collection<ASCII.Code>>(
+        of codes: Codes,
+        strictness: IETF.RFC.`4648`.Strictness
+    ) -> Codes.SubSequence {
+        let whole = codes[...]
+        let zero = whole.drop { strictness.skips($0.byte) }
+        guard zero.first == ASCII.Code.`0` else { return whole }
+        let mark = zero.dropFirst().drop { strictness.skips($0.byte) }
+        guard let first = mark.first, first == ASCII.Code.x || first == ASCII.Code.X else { return whole }
+        return mark.dropFirst()
+    }
 
-        var iterator = bytes.makeIterator()
-
-        func nextSignificant() -> ASCII.Code? {
-            while let code = iterator.next() {
-                if strictness.rejectWhitespace || !IETF.RFC.`4648`.isWhitespace(code) { return code }
-            }
-            return nil
-        }
-
-        var pending = nextSignificant()
-
-        if prefix == .accepted, let first = pending, first == ASCII.Code.`0` {
-            guard let second = nextSignificant() else {
-                return false
-            }
-            if second == ASCII.Code.x || second == ASCII.Code.X {
-                pending = nextSignificant()
-            } else {
-                guard let highNibble = decode(nibble: first), let lowNibble = decode(nibble: second)
-                else {
-                    return false
-                }
-                emit(Byte(bitPattern: (highNibble << 4) | lowNibble))
-                pending = nextSignificant()
-            }
-        }
-
-        while let high = pending {
-            guard let low = nextSignificant() else { return false }
-            guard let highNibble = decode(nibble: high), let lowNibble = decode(nibble: low) else {
-                return false
-            }
-            emit(Byte(bitPattern: (highNibble << 4) | lowNibble))
-            pending = nextSignificant()
-        }
-
-        return true
+    @inlinable
+    static func read(
+        _ digits: some Swift::Collection<ASCII.Code>,
+        into buffer: inout some RangeReplaceableCollection<Byte>,
+        strictness: IETF.RFC.`4648`.Strictness
+    ) -> Bool {
+        alphabet.read(digits, strictness: strictness, padding: .absent) { bytes in
+            bytes.withUnsafeBufferPointer { unsafe buffer.append(contentsOf: $0) }
+        } == nil
     }
 
     @inlinable
@@ -149,10 +111,17 @@ extension IETF.RFC.`4648`.Base16 {
         prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
         strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> [Byte]? where Bytes.Element == ASCII.Code {
-        var result: [Byte] = []
-        result.reserveCapacity(bytes.count / 2)
-        guard decode(bytes, into: &result, prefix: prefix, strictness: strictness) else { return nil }
-        return result
+        do throws(IETF.RFC.`4648`.Error) {
+            return switch prefix {
+            case .rejected:
+                try alphabet.bytes(of: bytes, strictness: strictness, padding: .absent)
+
+            case .accepted:
+                try alphabet.bytes(of: digits(of: bytes, strictness: strictness), strictness: strictness, padding: .absent)
+            }
+        } catch {
+            return nil
+        }
     }
 
     @inlinable
@@ -161,8 +130,15 @@ extension IETF.RFC.`4648`.Base16 {
         prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected,
         strictness: IETF.RFC.`4648`.Strictness = .strict
     ) -> [Byte]? {
-        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
-        return decode(codes, prefix: prefix, strictness: strictness)
+        guard prefix == .rejected else {
+            guard let codes = IETF.RFC.`4648`.codes(of: string) else { return nil }
+            return decode(codes, prefix: prefix, strictness: strictness)
+        }
+        do throws(IETF.RFC.`4648`.Error) {
+            return try alphabet.bytes(of: string, strictness: strictness, padding: .absent)
+        } catch {
+            return nil
+        }
     }
 
     @inlinable
@@ -171,7 +147,10 @@ extension IETF.RFC.`4648`.Base16 {
         as type: T.Type = T.self,
         prefix: IETF.RFC.`4648`.Base16.Prefix = .rejected
     ) -> T? where Bytes.Element == ASCII.Code {
-        IETF.RFC.`4648`.integer(T.self) { emit in decode(bytes, prefix: prefix, emitting: emit) }
+        switch prefix {
+        case .rejected: alphabet.integer(of: bytes, padding: .absent)
+        case .accepted: alphabet.integer(of: digits(of: bytes, strictness: .strict), padding: .absent)
+        }
     }
 }
 
@@ -255,32 +234,17 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: StringProtocol {
 
 extension IETF.RFC.`4648`.Base16 {
     @inlinable
-    package static func encode<Bytes: Swift::Collection>(
-        _ bytes: Bytes,
-        `case`: ASCII.Case,
-        emitting emit: (ASCII.Code) -> Void
-    ) where Bytes.Element == Byte {
-        for byte in bytes {
-            guard let high = ASCII.Hexadecimal.code(byte.bitPattern >> 4, case: `case`),
-                let low = ASCII.Hexadecimal.code(byte.bitPattern & 0x0F, case: `case`)
-            else {
-                preconditionFailure()
-            }
-            emit(high)
-            emit(low)
-        }
-    }
-
-    @inlinable
-    package static func string<Bytes: Swift::Collection>(
-        _ bytes: Bytes,
+    package static func string(
+        _ bytes: some Swift::Collection<Byte>,
         prefix: String = "",
         `case`: ASCII.Case
-    ) -> String where Bytes.Element == Byte {
-        IETF.RFC.`4648`.string(capacity: prefix.utf8.count + bytes.count * 2) { emit in
-            for unit in prefix.utf8 { emit(unit) }
-            encode(bytes, case: `case`) { emit($0.underlying) }
-        }
+    ) -> String {
+        let alphabet = alphabet(`case`)
+        guard !prefix.isEmpty else { return alphabet.encode(bytes) }
+        var text = prefix
+        text.reserveCapacity(prefix.utf8.count + 2 * bytes.count)
+        alphabet.encode(bytes, into: &text)
+        return text
     }
 }
 

@@ -1,4 +1,5 @@
 import ASCII_Code
+import Binary
 import Cardinal
 import IETF_RFC_4648
 import Ordinal
@@ -184,7 +185,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
     }
 }
 
-@Suite struct `IETF.RFC.4648.Decoder Tests` {
+@Suite struct `Binary.Base.Alphabet+IETF.RFC.4648 Tests` {
     static let lengths = Array(0...260) + [719, 720, 721, 1025]
 
     @Test(arguments: Form.allCases)

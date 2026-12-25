@@ -25,7 +25,8 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/rule-codes/binary",
-            branch: "main"
+            branch: "main",
+            traits: ["Base"]
         ),
         .package(
             url: "https://github.com/rule-codes/ascii",
@@ -46,7 +47,6 @@ let package = Package(
                 .product(name: "Binary", package: "binary"),
                 .product(name: "ASCII Code", package: "ascii"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
             ],
             swiftSettings: [
                 .enableExperimentalFeature("Lifetimes")
@@ -55,7 +55,8 @@ let package = Package(
         .target(
             name: "IETF RFC 4648 Foundation Integration",
             dependencies: [
-                .target(name: "IETF RFC 4648")
+                .target(name: "IETF RFC 4648"),
+                .product(name: "Binary", package: "binary"),
             ]
         ),
         .testTarget(
@@ -63,6 +64,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 4648"),
                 .product(name: "ASCII Code", package: "ascii"),
+                .product(name: "Binary", package: "binary"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]
