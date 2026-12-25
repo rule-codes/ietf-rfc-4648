@@ -49,9 +49,9 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(buffer == octets("> " + Self.encoded))
     }
 
-    @Test func `bytes are appended to the scalars of a string after what it holds`() {
+    @Test func `bytes are appended to a string after what it holds`() {
         var string = "> "
-        IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &string.unicodeScalars)
+        IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &string)
 
         #expect(string == "> " + Self.encoded)
     }

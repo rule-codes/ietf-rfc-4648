@@ -44,12 +44,12 @@ extension IETF.RFC.`4648`.Base64 {
     }
 
     @inlinable
-    public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
+    public static func encode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        into buffer: inout Buffer,
+        into string: inout String,
         padding: IETF.RFC.`4648`.Padding = .included
-    ) where Bytes.Element == Byte, Buffer.Element == Unicode.Scalar {
-        encode(bytes, padding: padding) { buffer.append(Unicode.Scalar($0.underlying)) }
+    ) where Bytes.Element == Byte {
+        encode(bytes, padding: padding) { string.unicodeScalars.append(Unicode.Scalar($0.underlying)) }
     }
 
     @inlinable
