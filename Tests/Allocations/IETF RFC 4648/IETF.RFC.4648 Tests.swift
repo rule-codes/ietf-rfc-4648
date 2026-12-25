@@ -61,5 +61,132 @@
                 Benchmark.consume(IETF.RFC.`4648`.EncodingTable(encode: codes))
             }
         }
+
+        @Test
+        func `IETF.RFC.4648.Base64.encode(_:into:padding:) writes a span in place`() {
+            Self.record("IETF.RFC.`4648`.Base64.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
+                Benchmark.consume(
+                    [ASCII.Code](capacity: 8) { output in
+                        IETF.RFC.`4648`.Base64.encode(Self.bytes.span, into: &output)
+                    }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base64.decode(_:into:strictness:padding:) reads a span in place`() {
+            let codes = "Zm8=".utf8.map { ASCII.Code($0) }
+            Self.record("IETF.RFC.`4648`.Base64.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+                do throws(IETF.RFC.`4648`.Error) {
+                    Benchmark.consume(
+                        try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
+                            try IETF.RFC.`4648`.Base64.decode(codes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base64.URL.encode(_:into:padding:) writes a span in place`() {
+            Self.record("IETF.RFC.`4648`.Base64.URL.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
+                Benchmark.consume(
+                    [ASCII.Code](capacity: 8) { output in
+                        IETF.RFC.`4648`.Base64.URL.encode(Self.bytes.span, into: &output)
+                    }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base64.URL.decode(_:into:strictness:padding:) reads a span in place`() {
+            let codes = "Zm8=".utf8.map { ASCII.Code($0) }
+            Self.record("IETF.RFC.`4648`.Base64.URL.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+                do throws(IETF.RFC.`4648`.Error) {
+                    Benchmark.consume(
+                        try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
+                            try IETF.RFC.`4648`.Base64.URL.decode(codes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base32.encode(_:into:padding:) writes a span in place`() {
+            Self.record("IETF.RFC.`4648`.Base32.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
+                Benchmark.consume(
+                    [ASCII.Code](capacity: 8) { output in
+                        IETF.RFC.`4648`.Base32.encode(Self.bytes.span, into: &output)
+                    }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base32.decode(_:into:strictness:padding:) reads a span in place`() {
+            let codes = "MZXQ====".utf8.map { ASCII.Code($0) }
+            Self.record("IETF.RFC.`4648`.Base32.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+                do throws(IETF.RFC.`4648`.Error) {
+                    Benchmark.consume(
+                        try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
+                            try IETF.RFC.`4648`.Base32.decode(codes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base32.Hex.encode(_:into:padding:) writes a span in place`() {
+            Self.record("IETF.RFC.`4648`.Base32.Hex.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
+                Benchmark.consume(
+                    [ASCII.Code](capacity: 8) { output in
+                        IETF.RFC.`4648`.Base32.Hex.encode(Self.bytes.span, into: &output)
+                    }
+                )
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base32.Hex.decode(_:into:strictness:padding:) reads a span in place`() {
+            let codes = "CPNG====".utf8.map { ASCII.Code($0) }
+            Self.record("IETF.RFC.`4648`.Base32.Hex.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+                do throws(IETF.RFC.`4648`.Error) {
+                    Benchmark.consume(
+                        try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
+                            try IETF.RFC.`4648`.Base32.Hex.decode(codes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base64.URL.encode(_:into:padding:) appends in place`() {
+            var buffer: [ASCII.Code] = []
+            buffer.reserveCapacity(256)
+            Self.record("IETF.RFC.`4648`.Base64.URL.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding)", expected: 0) {
+                Benchmark.consume(IETF.RFC.`4648`.Base64.URL.encode(Self.bytes, into: &buffer))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base64.URL.Wrapper.encode(into:padding:) appends in place`() {
+            var buffer: [ASCII.Code] = []
+            buffer.reserveCapacity(256)
+            let wrapper = IETF.RFC.`4648`.Base64.URL.Wrapper(Self.bytes)
+            Self.record("IETF.RFC.`4648`.Base64.URL.Wrapper.encode(into:padding:)", expected: 0) {
+                Benchmark.consume(wrapper.encode(into: &buffer))
+            }
+        }
     }
 #endif
