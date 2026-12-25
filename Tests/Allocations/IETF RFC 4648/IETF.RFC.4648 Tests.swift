@@ -36,6 +36,15 @@
         }
 
         @Test
+        func `IETF.RFC.4648.Base64.encode(_:into:padding:) appends scalars in place`() {
+            var string = ""
+            string.reserveCapacity(256)
+            Self.record("IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == Unicode.Scalar, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection", expected: 0) {
+                Benchmark.consume(IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &string.unicodeScalars))
+            }
+        }
+
+        @Test
         func `IETF.RFC.4648.Base64.Wrapper.encode(into:padding:) appends in place`() {
             var buffer: [ASCII.Code] = []
             buffer.reserveCapacity(256)
