@@ -3,7 +3,7 @@ public import IETF_RFC_4648
 
 extension Data {
 
-    public func base64URLEncodedString(padding: IETF.RFC.`4648`.Padding = .omitted) -> String {
+    public func base64URLEncodedString(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         String.base64.url(self.map(Byte.init(bitPattern:)), padding: padding)
     }
 
@@ -48,7 +48,7 @@ extension Data {
 
 extension Data {
 
-    public func hexEncodedString(`case`: ASCII.Case = .lower) -> String {
+    public func hexEncodedString(`case`: ASCII.Case = .upper) -> String {
         String.hex(self.map(Byte.init(bitPattern:)), case: `case`)
     }
 

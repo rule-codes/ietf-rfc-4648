@@ -8,7 +8,7 @@ import Testing
         let base64 = bytes.span.base64.encoded()
         let base32 = bytes.span.base32.encoded()
 
-        #expect(hex == "666f6f62")
+        #expect(hex == "666F6F62")
         #expect(base64 == "Zm9vYg==")
         #expect(base32 == "MZXW6YQ=")
     }

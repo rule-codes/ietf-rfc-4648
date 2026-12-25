@@ -14,7 +14,7 @@ import Testing
         let included = bytes.span.base64.url.encoded(padding: .included)
         let omitted = bytes.span.base64.url.encoded(padding: .omitted)
 
-        #expect(plain == unpadded)
+        #expect(plain == padded)
         #expect(included == padded)
         #expect(omitted == unpadded)
     }

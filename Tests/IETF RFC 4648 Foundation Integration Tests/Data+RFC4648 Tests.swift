@@ -5,11 +5,11 @@ import Testing
 
 @Suite struct `Data+RFC4648 Tests` {
     @Test(arguments: [("", "", ""), ("f", "Zg", "Zg=="), ("fo", "Zm8", "Zm8="), ("foobar", "Zm9vYmFy", "Zm9vYmFy")])
-    func `data is written as Base64URL, padded only on request`(input: String, unpadded: String, padded: String) {
+    func `data is written as Base64URL, padded unless asked otherwise`(input: String, unpadded: String, padded: String) {
         let data = Data(input.utf8)
 
-        #expect(data.base64URLEncodedString() == unpadded)
-        #expect(data.base64URLEncodedString(padding: .included) == padded)
+        #expect(data.base64URLEncodedString() == padded)
+        #expect(data.base64URLEncodedString(padding: .omitted) == unpadded)
         #expect(Data(base64URLEncoded: unpadded) == data)
         #expect(Data(base64URLEncoded: padded) == data)
     }
@@ -41,11 +41,11 @@ import Testing
         #expect(Data(base32HexEncoded: padded) == data)
     }
 
-    @Test func `data is written as hex in either case and read back in any`() {
+    @Test func `data is written as uppercase hex unless asked otherwise and read back in any case`() {
         let data = Data([0xDE, 0xAD, 0xBE, 0xEF])
 
-        #expect(data.hexEncodedString() == "deadbeef")
-        #expect(data.hexEncodedString(case: .upper) == "DEADBEEF")
+        #expect(data.hexEncodedString() == "DEADBEEF")
+        #expect(data.hexEncodedString(case: .lower) == "deadbeef")
         #expect(Data(hexEncoded: "deadbeef") == data)
         #expect(Data(hexEncoded: "DEADBEEF") == data)
         #expect(Data(hexEncoded: "DeAdBeEf") == data)
@@ -69,5 +69,13 @@ import Testing
         #expect(Data(base32Encoded: data.base32EncodedString()) == data)
         #expect(Data(base32HexEncoded: data.base32HexEncodedString()) == data)
         #expect(Data(hexEncoded: data.hexEncodedString()) == data)
+    }
+
+    @Test(arguments: [
+        ("", ""), ("f", "66"), ("fo", "666F"), ("foo", "666F6F"), ("foob", "666F6F62"), ("fooba", "666F6F6261"), ("foobar", "666F6F626172"),
+    ])
+    func `data is written as the section 10 Base16 vectors`(input: String, upper: String) {
+        #expect(Data(input.utf8).hexEncodedString() == upper)
+        #expect(Data(input.utf8).hexEncodedString(case: .lower) == upper.lowercased())
     }
 }

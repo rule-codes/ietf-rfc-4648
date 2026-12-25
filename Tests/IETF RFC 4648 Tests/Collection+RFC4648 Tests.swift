@@ -35,9 +35,9 @@ private func codes(_ text: String) throws -> [ASCII.Code] { try text.utf8.map { 
 
     @Test func `a collection of bytes is offered to each encoder`() {
         #expect(Self.bytes.base64.encoded() == "Zm9vYg==")
-        #expect(Self.bytes.base64URL.encoded() == "Zm9vYg")
+        #expect(Self.bytes.base64URL.encoded() == "Zm9vYg==")
         #expect(Self.bytes.base32.encoded() == "MZXW6YQ=")
-        #expect(Self.bytes.hex.encoded() == "666f6f62")
+        #expect(Self.bytes.hex.encoded() == "666F6F62")
     }
 
     @Test func `a collection of codes is offered to each decoder`() throws {

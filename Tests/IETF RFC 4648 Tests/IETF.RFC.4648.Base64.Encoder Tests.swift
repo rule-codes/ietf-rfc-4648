@@ -29,7 +29,7 @@ private func octets(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPatte
     }
 
     @Test func `the URL-safe form is reached through the encoder`() {
-        #expect(String.base64.url(octets("f")) == "Zg")
-        #expect(String.base64.url(UInt32(0x00FF_FFFF)) == "AP___w")
+        #expect(String.base64.url(octets("f")) == "Zg==")
+        #expect(String.base64.url(UInt32(0x00FF_FFFF)) == "AP___w==")
     }
 }

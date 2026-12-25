@@ -9,7 +9,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
 @Suite struct `IETF.RFC.4648.Base16 Tests` {
     static let bytes = octets("foob")
-    static let encoded = "666f6f62"
+    static let encoded = "666F6F62"
 
     @Test(arguments: [
         ("", "", ""), ("f", "66", "66"), ("fo", "666f", "666F"), ("foo", "666f6f", "666F6F"),
@@ -17,8 +17,8 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     ])
     func `the RFC 4648 section 10 vectors, in either case`(input: String, lower: String, upper: String) throws {
         let bytes = octets(input)
-        let lowercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes)
-        let uppercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes, case: .upper)
+        let lowercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes, case: .lower)
+        let uppercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes)
 
         #expect(text(lowercase) == lower)
         #expect(text(uppercase) == upper)
@@ -26,12 +26,12 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base16.decode(upper) == bytes)
     }
 
-    @Test func `every byte is two lowercase digits and decodes back`() {
+    @Test func `every byte is two uppercase digits and decodes back`() {
         let all = (UInt8.min...UInt8.max).map(Byte.init(bitPattern:))
         let encoded = all.hex()
 
         #expect(encoded.utf8.count == 512)
-        #expect(encoded.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x61...0x66).contains($0) })
+        #expect(encoded.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x41...0x46).contains($0) })
         #expect(IETF.RFC.`4648`.Base16.decode(encoded) == all)
     }
 
@@ -42,7 +42,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(text(buffer) == Self.encoded)
     }
 
-    @Test(arguments: [(UInt16(0x00AF), "00af", "af"), (0, "0000", "0"), (0xABCD, "abcd", "abcd")])
+    @Test(arguments: [(UInt16(0x00AF), "00AF", "AF"), (0, "0000", "0"), (0xABCD, "ABCD", "ABCD")])
     func `an integer is written at full width or trimmed of leading zeros`(value: UInt16, fixed: String, trimmed: String) {
         var full: [ASCII.Code] = []
         var short: [ASCII.Code] = []
@@ -128,7 +128,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(text(buffer) == Self.encoded)
         #expect(Self.bytes.hex.encoded() == Self.encoded)
         #expect(Self.bytes.hex() == Self.encoded)
-        #expect(Self.bytes.hex(case: .upper) == "666F6F62")
+        #expect(Self.bytes.hex(case: .lower) == "666f6f62")
     }
 
     @Test func `the wrapper of codes decodes them`() throws {

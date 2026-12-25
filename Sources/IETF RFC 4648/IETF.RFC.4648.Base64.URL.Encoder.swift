@@ -14,7 +14,7 @@ extension IETF.RFC.`4648`.Base64.URL.Encoder {
     @inlinable
     public func callAsFunction<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        padding: IETF.RFC.`4648`.Padding = .omitted
+        padding: IETF.RFC.`4648`.Padding = .included
     ) -> String where Bytes.Element == Byte {
         IETF.RFC.`4648`.Base64.URL.string(bytes, padding: padding)
     }
@@ -22,7 +22,7 @@ extension IETF.RFC.`4648`.Base64.URL.Encoder {
     @inlinable
     public func callAsFunction<T: FixedWidthInteger>(
         _ value: T,
-        padding: IETF.RFC.`4648`.Padding = .omitted
+        padding: IETF.RFC.`4648`.Padding = .included
     ) -> String {
         callAsFunction(IETF.RFC.`4648`.BigEndian(value), padding: padding)
     }

@@ -17,14 +17,14 @@ extension IETF.RFC.`4648`.Base16 {
 extension IETF.RFC.`4648`.Base16.SpanWrapper {
 
     @inlinable
-    public func encoded(`case`: ASCII.Case = .lower) -> String {
+    public func encoded(`case`: ASCII.Case = .upper) -> String {
         span.withUnsafeBufferPointer { buffer in
             unsafe IETF.RFC.`4648`.Base16.string(buffer, case: `case`)
         }
     }
 
     @inlinable
-    public func callAsFunction(`case`: ASCII.Case = .lower) -> String {
+    public func callAsFunction(`case`: ASCII.Case = .upper) -> String {
         encoded(case: `case`)
     }
 }

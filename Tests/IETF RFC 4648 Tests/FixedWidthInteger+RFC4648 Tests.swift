@@ -11,8 +11,8 @@ import Testing
         #expect(UInt32(base32Encoded: String.base32(value)) == value)
         #expect(UInt32(base32Encoded: String.base32(value).lowercased()) == value)
         #expect(UInt32(base32HexEncoded: String.base32Hex(value)) == value)
-        #expect(UInt32(hexEncoded: String.hex(value), prefix: .accepted) == value)
-        #expect(UInt32(hexEncoded: String.hex(value, prefix: "")) == value)
+        #expect(UInt32(hexEncoded: String.hex(value)) == value)
+        #expect(UInt32(hexEncoded: String.hex(value, prefix: "0x"), prefix: .accepted) == value)
     }
 
     @Test func `every width, signed or not, is read back`() {

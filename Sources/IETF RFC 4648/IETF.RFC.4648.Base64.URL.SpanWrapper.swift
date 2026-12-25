@@ -17,7 +17,7 @@ extension IETF.RFC.`4648`.Base64.URL {
 extension IETF.RFC.`4648`.Base64.URL.SpanWrapper {
 
     @inlinable
-    public func encoded(padding: IETF.RFC.`4648`.Padding = .omitted) -> String {
+    public func encoded(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         span.withUnsafeBufferPointer { buffer in
             unsafe IETF.RFC.`4648`.Base64.URL.string(buffer, padding: padding)
         }

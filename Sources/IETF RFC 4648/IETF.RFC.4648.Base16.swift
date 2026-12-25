@@ -14,7 +14,7 @@ extension IETF.RFC.`4648`.Base16 {
     public static func encode<Buffer: RangeReplaceableCollection, T: FixedWidthInteger>(
         _ value: T,
         into buffer: inout Buffer,
-        `case`: ASCII.Case = .lower,
+        `case`: ASCII.Case = .upper,
         width: IETF.RFC.`4648`.Base16.Width = .fixed
     ) where Buffer.Element == ASCII.Code {
         let nibbleCount = T.bitWidth / 4
@@ -47,7 +47,7 @@ extension IETF.RFC.`4648`.Base16 {
     public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
         _ bytes: Bytes,
         into buffer: inout Buffer,
-        `case`: ASCII.Case = .lower
+        `case`: ASCII.Case = .upper
     ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
         for byte in bytes {
             encode(
@@ -62,7 +62,7 @@ extension IETF.RFC.`4648`.Base16 {
     @inlinable
     public static func encode<Bytes: Swift::Collection, Result: RangeReplaceableCollection>(
         _ bytes: Bytes,
-        `case`: ASCII.Case = .lower
+        `case`: ASCII.Case = .upper
     ) -> Result where Bytes.Element == Byte, Result.Element == ASCII.Code {
         var result = Result()
         encode(bytes, into: &result, case: `case`)
@@ -179,18 +179,18 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: Swift::Collection, Wrapp
     @inlinable
     public func encode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        `case`: ASCII.Case = .lower
+        `case`: ASCII.Case = .upper
     ) where Buffer.Element == ASCII.Code {
         IETF.RFC.`4648`.Base16.encode(wrapped, into: &buffer, case: `case`)
     }
 
     @inlinable
-    public func encoded(`case`: ASCII.Case = .lower) -> String {
+    public func encoded(`case`: ASCII.Case = .upper) -> String {
         IETF.RFC.`4648`.Base16.string(wrapped, case: `case`)
     }
 
     @inlinable
-    public func callAsFunction(`case`: ASCII.Case = .lower) -> String {
+    public func callAsFunction(`case`: ASCII.Case = .upper) -> String {
         encoded(case: `case`)
     }
 }

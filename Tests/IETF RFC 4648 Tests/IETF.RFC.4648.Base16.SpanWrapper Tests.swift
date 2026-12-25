@@ -6,13 +6,13 @@ import Testing
     func `a span is written as hex, called or encoded`(values: [UInt8], lower: String, upper: String) {
         let bytes = values.map(Byte.init(bitPattern:))
         let called = bytes.span.hex()
-        let calledUpper = bytes.span.hex(case: .upper)
+        let calledLower = bytes.span.hex(case: .lower)
         let encoded = bytes.span.hex.encoded()
-        let encodedUpper = bytes.span.hex.encoded(case: .upper)
+        let encodedLower = bytes.span.hex.encoded(case: .lower)
 
-        #expect(called == lower)
-        #expect(calledUpper == upper)
-        #expect(encoded == lower)
-        #expect(encodedUpper == upper)
+        #expect(called == upper)
+        #expect(calledLower == lower)
+        #expect(encoded == upper)
+        #expect(encodedLower == lower)
     }
 }

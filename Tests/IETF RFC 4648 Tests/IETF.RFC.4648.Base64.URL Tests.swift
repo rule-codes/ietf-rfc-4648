@@ -9,7 +9,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
 @Suite struct `IETF.RFC.4648.Base64.URL Tests` {
     static let bytes = octets("foob")
-    static let encoded = "Zm9vYg"
+    static let encoded = "Zm9vYg=="
 
     @Test(arguments: [
         ("", "", ""),
@@ -134,9 +134,9 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     @Test(arguments: [
         ([0x00, 0x00, 0x00] as [UInt8], "AAAA"),
         ([0xFB, 0xEF, 0xFF] as [UInt8], "--__"),
-        ([0xFF, 0xFF] as [UInt8], "__8"),
+        ([0xFF, 0xFF] as [UInt8], "__8="),
         ([0x00, 0xFF, 0x80, 0x7F, 0x3E, 0x3F] as [UInt8], "AP-Afz4_"),
-        ([0xFF, 0xEF, 0xFF, 0xEF] as [UInt8], "_-__7w"),
+        ([0xFF, 0xEF, 0xFF, 0xEF] as [UInt8], "_-__7w=="),
     ])
     func `bytes at the ends of their range are encoded`(values: [UInt8], expected: String) {
         let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(octets(values))

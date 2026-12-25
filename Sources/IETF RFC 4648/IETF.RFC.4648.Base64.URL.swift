@@ -29,7 +29,7 @@ extension IETF.RFC.`4648`.Base64.URL {
     public static func encode<Bytes: Swift::Collection, Buffer: RangeReplaceableCollection>(
         _ bytes: Bytes,
         into buffer: inout Buffer,
-        padding: IETF.RFC.`4648`.Padding = .omitted
+        padding: IETF.RFC.`4648`.Padding = .included
     ) where Bytes.Element == Byte, Buffer.Element == ASCII.Code {
         encode(bytes, padding: padding) { buffer.append($0) }
     }
@@ -37,7 +37,7 @@ extension IETF.RFC.`4648`.Base64.URL {
     @inlinable
     public static func encode<Bytes: Swift::Collection>(
         _ bytes: Bytes,
-        padding: IETF.RFC.`4648`.Padding = .omitted
+        padding: IETF.RFC.`4648`.Padding = .included
     ) -> [ASCII.Code] where Bytes.Element == Byte {
         var result: [ASCII.Code] = []
         result.reserveCapacity(((bytes.count + 2) / 3) * 4)
@@ -98,18 +98,18 @@ extension IETF.RFC.`4648`.Base64.URL.Wrapper where Wrapped: Swift::Collection, W
     @inlinable
     public func encode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer,
-        padding: IETF.RFC.`4648`.Padding = .omitted
+        padding: IETF.RFC.`4648`.Padding = .included
     ) where Buffer.Element == ASCII.Code {
         IETF.RFC.`4648`.Base64.URL.encode(wrapped, into: &buffer, padding: padding)
     }
 
     @inlinable
-    public func encoded(padding: IETF.RFC.`4648`.Padding = .omitted) -> String {
+    public func encoded(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         IETF.RFC.`4648`.Base64.URL.string(wrapped, padding: padding)
     }
 
     @inlinable
-    public func callAsFunction(padding: IETF.RFC.`4648`.Padding = .omitted) -> String {
+    public func callAsFunction(padding: IETF.RFC.`4648`.Padding = .included) -> String {
         encoded(padding: padding)
     }
 }
