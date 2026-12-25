@@ -42,6 +42,13 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(text(buffer) == Self.encoded)
     }
 
+    @Test func `bytes are appended to a buffer of bytes after what it holds`() {
+        var buffer = octets("> ")
+        IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &buffer)
+
+        #expect(buffer == octets("> " + Self.encoded))
+    }
+
     @Test func `one code stands for its value`() {
         #expect(IETF.RFC.`4648`.Base64.decode(sextet: .Z) == 25)
         #expect(IETF.RFC.`4648`.Base64.decode(sextet: .equalsSign) == nil)
