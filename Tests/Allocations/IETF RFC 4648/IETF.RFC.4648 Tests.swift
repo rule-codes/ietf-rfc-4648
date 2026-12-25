@@ -21,7 +21,16 @@
         func `IETF.RFC.4648.Base64.encode(_:into:padding:) appends in place`() {
             var buffer: [ASCII.Code] = []
             buffer.reserveCapacity(256)
-            Self.record("IETF.RFC.`4648`.Base64.encode(_:into:padding:)", expected: 0) {
+            Self.record("IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection", expected: 0) {
+                Benchmark.consume(IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &buffer))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.4648.Base64.encode(_:into:padding:) appends bytes in place`() {
+            var buffer: [Byte] = []
+            buffer.reserveCapacity(256)
+            Self.record("IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection", expected: 0) {
                 Benchmark.consume(IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &buffer))
             }
         }
