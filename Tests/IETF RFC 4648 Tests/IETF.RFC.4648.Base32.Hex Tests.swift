@@ -114,10 +114,36 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(input) == nil)
     }
 
-    @Test func `strict decoding refuses trailing bits that lenient decoding drops`() {
-        #expect(IETF.RFC.`4648`.Base32.Hex.decode("01======", strictness: .lenient) == octets([0x00]))
-        #expect(IETF.RFC.`4648`.Base32.Hex.decode("01======", strictness: .strict) == nil)
-        #expect(IETF.RFC.`4648`.Base32.Hex.decode("00======", strictness: .strict) == octets([0x00]))
+    @Test(arguments: [
+        ("01======", "00======", 1), ("0001====", "0000====", 2), ("00001===", "00000===", 3), ("0000001=", "0000000=", 4),
+    ])
+    func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
+        let zeros = octets([UInt8](repeating: 0, count: count))
+
+        #expect(IETF.RFC.`4648`.Base32.Hex.decode(input, strictness: .lenient) == zeros)
+        #expect(IETF.RFC.`4648`.Base32.Hex.decode(input, strictness: .strict) == nil)
+        #expect(IETF.RFC.`4648`.Base32.Hex.decode(canonical, strictness: .strict) == zeros)
+    }
+
+    @Test func `no line feed or carriage return is added`() {
+        let encoded = String.base32.hex(octets((0..<4000).map { UInt8($0 % 256) }))
+
+        #expect(encoded.utf8.count > 4000)
+        #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
+    }
+
+    @Test(arguments: ["\u{0}", "\u{0}CPNMUOJ1", "CPNMUOJ1\u{0}", "CPNM\u{0}OJ1", "CPNMUOJ1\u{0}E8======", "CO\u{0}=====", "CO======\u{0}"])
+    func `a NUL character is refused`(input: String) throws {
+        #expect(IETF.RFC.`4648`.Base32.Hex.decode(input) == nil)
+        #expect(IETF.RFC.`4648`.Base32.Hex.decode(input, strictness: .lenient) == nil)
+        #expect(IETF.RFC.`4648`.Base32.Hex.decode(try codes(input)) == nil)
+    }
+
+    @Test func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
+        let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
+            .filter { IETF.RFC.`4648`.Base32.Hex.decode($0 + "0000000") != nil }
+
+        #expect(Set(taken) == Set("0123456789ABCDEFGHIJKLMNOPQRSTUVabcdefghijklmnopqrstuv".map { String($0) }))
     }
 
     @Test(arguments: ["CPNMW===", "CPNMZ===", "C", "CPNM!@#$", "========", "CO======X", "CO======CPNG====", "CPNMUOJ1========"])

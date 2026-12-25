@@ -124,10 +124,13 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.decode(input) == nil)
     }
 
-    @Test func `strict decoding refuses trailing bits that lenient decoding drops`() {
-        #expect(IETF.RFC.`4648`.Base64.decode("AB==", strictness: .lenient) == octets([0x00]))
-        #expect(IETF.RFC.`4648`.Base64.decode("AB==", strictness: .strict) == nil)
-        #expect(IETF.RFC.`4648`.Base64.decode("AA==", strictness: .strict) == octets([0x00]))
+    @Test(arguments: [("AB==", "AA==", 1), ("AAB=", "AAA=", 2)])
+    func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
+        let zeros = octets([UInt8](repeating: 0, count: count))
+
+        #expect(IETF.RFC.`4648`.Base64.decode(input, strictness: .lenient) == zeros)
+        #expect(IETF.RFC.`4648`.Base64.decode(input, strictness: .strict) == nil)
+        #expect(IETF.RFC.`4648`.Base64.decode(canonical, strictness: .strict) == zeros)
     }
 
     @Test(arguments: ["Zm9v!!!!", "Zm9", "Z", "Zg==X", "Zg==Zm8=", "AAAA====", "MY=X", "!!!!", "Zm\u{80}v", "Zm\u{FF}v", "\u{80}\u{FF}=="])
@@ -151,6 +154,32 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
 
         #expect(text(encoded) == expected)
         #expect(IETF.RFC.`4648`.Base64.decode(expected) == octets(values))
+    }
+
+    @Test(arguments: [
+        ([0x14, 0xFB, 0x9C, 0x03, 0xD9, 0x7E] as [UInt8], "FPucA9l+"),
+        ([0x14, 0xFB, 0x9C, 0x03, 0xD9] as [UInt8], "FPucA9k="),
+        ([0x14, 0xFB, 0x9C, 0x03] as [UInt8], "FPucAw=="),
+    ])
+    func `the RFC 4648 section 9 examples, written and read`(values: [UInt8], expected: String) {
+        let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base64.encode(octets(values))
+
+        #expect(text(encoded) == expected)
+        #expect(IETF.RFC.`4648`.Base64.decode(expected) == octets(values))
+    }
+
+    @Test(arguments: ["\u{0}", "\u{0}Zm9v", "Zm9v\u{0}", "Zm\u{0}v", "Zm9v\u{0}YmFy", "Zg\u{0}=", "Zg==\u{0}"])
+    func `a NUL character is refused`(input: String) throws {
+        #expect(IETF.RFC.`4648`.Base64.decode(input) == nil)
+        #expect(IETF.RFC.`4648`.Base64.decode(input, strictness: .lenient) == nil)
+        #expect(IETF.RFC.`4648`.Base64.decode(try codes(input)) == nil)
+    }
+
+    @Test func `of the ASCII characters exactly those of the alphabet are taken`() {
+        let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
+            .filter { IETF.RFC.`4648`.Base64.decode($0 + "AAA") != nil }
+
+        #expect(Set(taken) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".map { String($0) }))
     }
 
     @Test(arguments: [1, 2, 3, 4, 5, 10, 20, 50, 100, 1400])

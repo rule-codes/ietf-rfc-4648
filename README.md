@@ -59,3 +59,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.4648.Hex` (typealias)
 - `IETF.RFC.4648.Padding` (enum)
 - `IETF.RFC.4648.Strictness` (struct)
+
+## Left out
+
+- Ignoring every character outside the alphabet, a pad character before the end and excess pad characters (RFC 4648 section 3.3): allowed only where another specification says so. MIME does, and that belongs to `ietf-rfc-2045`.
+- Reading `0` as `O` and `1` as `I` or `L` in Base32 (section 3.4): off by default in the RFC. It belongs to the specification or product that wants it.
+- Which alphabet to choose (section 3.4), and that an encoding hides nothing and adds no entropy (section 12): advice that code cannot carry out.
+- The C implementation (section 11): not normative.

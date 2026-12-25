@@ -131,6 +131,36 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.URL.decode(encoded) == header)
     }
 
+    @Test func `no line feed or carriage return is added`() {
+        let encoded = String.base64.url(octets((0..<4000).map { UInt8($0 % 256) }))
+
+        #expect(encoded.utf8.count > 4000)
+        #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
+    }
+
+    @Test(arguments: [("AB==", "AA==", 1), ("AAB=", "AAA=", 2)])
+    func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
+        let zeros = octets([UInt8](repeating: 0, count: count))
+
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input, strictness: .lenient) == zeros)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input, strictness: .strict) == nil)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(canonical, strictness: .strict) == zeros)
+    }
+
+    @Test(arguments: ["\u{0}", "\u{0}Zm9v", "Zm9v\u{0}", "Zm\u{0}v", "Zm9v\u{0}YmFy", "Zg\u{0}=", "Zg==\u{0}"])
+    func `a NUL character is refused`(input: String) throws {
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == nil)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(input, strictness: .lenient) == nil)
+        #expect(IETF.RFC.`4648`.Base64.URL.decode(try codes(input)) == nil)
+    }
+
+    @Test func `of the ASCII characters exactly those of the alphabet are taken`() {
+        let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
+            .filter { IETF.RFC.`4648`.Base64.URL.decode($0 + "AAA") != nil }
+
+        #expect(Set(taken) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".map { String($0) }))
+    }
+
     @Test(arguments: [
         ([0x00, 0x00, 0x00] as [UInt8], "AAAA"),
         ([0xFB, 0xEF, 0xFF] as [UInt8], "--__"),

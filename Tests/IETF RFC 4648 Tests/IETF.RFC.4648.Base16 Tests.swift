@@ -92,6 +92,27 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect([Byte](hexEncoded: "0x666F", prefix: .accepted) == octets([0x66, 0x6F]))
     }
 
+    @Test func `no line feed or carriage return is added`() {
+        let encoded = octets((0..<4000).map { UInt8($0 % 256) }).hex()
+
+        #expect(encoded.utf8.count == 8000)
+        #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
+    }
+
+    @Test(arguments: ["\u{0}", "\u{0}666F", "666F\u{0}", "66\u{0}6F", "6\u{0}", "0x\u{0}66"])
+    func `a NUL character is refused`(input: String) throws {
+        #expect(IETF.RFC.`4648`.Base16.decode(input, prefix: .accepted) == nil)
+        #expect(IETF.RFC.`4648`.Base16.decode(input, prefix: .accepted, strictness: .lenient) == nil)
+        #expect(IETF.RFC.`4648`.Base16.decode(try codes(input), prefix: .accepted) == nil)
+    }
+
+    @Test func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
+        let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
+            .filter { IETF.RFC.`4648`.Base16.decode($0 + "0") != nil }
+
+        #expect(Set(taken) == Set("0123456789ABCDEFabcdef".map { String($0) }))
+    }
+
     @Test(arguments: ["DE AD", "DE\nAD", " DEAD", "DEAD\n"])
     func `whitespace is skipped only when asked`(input: String) {
         #expect(IETF.RFC.`4648`.Base16.decode(input) == nil)

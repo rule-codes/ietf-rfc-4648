@@ -114,10 +114,36 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.decode(input) == nil)
     }
 
-    @Test func `strict decoding refuses trailing bits that lenient decoding drops`() {
-        #expect(IETF.RFC.`4648`.Base32.decode("AB======", strictness: .lenient) == octets([0x00]))
-        #expect(IETF.RFC.`4648`.Base32.decode("AB======", strictness: .strict) == nil)
-        #expect(IETF.RFC.`4648`.Base32.decode("AA======", strictness: .strict) == octets([0x00]))
+    @Test(arguments: [
+        ("AB======", "AA======", 1), ("AAAB====", "AAAA====", 2), ("AAAAB===", "AAAAA===", 3), ("AAAAAAB=", "AAAAAAA=", 4),
+    ])
+    func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
+        let zeros = octets([UInt8](repeating: 0, count: count))
+
+        #expect(IETF.RFC.`4648`.Base32.decode(input, strictness: .lenient) == zeros)
+        #expect(IETF.RFC.`4648`.Base32.decode(input, strictness: .strict) == nil)
+        #expect(IETF.RFC.`4648`.Base32.decode(canonical, strictness: .strict) == zeros)
+    }
+
+    @Test func `no line feed or carriage return is added`() {
+        let encoded = String.base32(octets((0..<4000).map { UInt8($0 % 256) }))
+
+        #expect(encoded.utf8.count > 4000)
+        #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
+    }
+
+    @Test(arguments: ["\u{0}", "\u{0}MZXW6YTB", "MZXW6YTB\u{0}", "MZXW\u{0}YTB", "MZXW6YTB\u{0}OI======", "MY\u{0}=====", "MY======\u{0}"])
+    func `a NUL character is refused`(input: String) throws {
+        #expect(IETF.RFC.`4648`.Base32.decode(input) == nil)
+        #expect(IETF.RFC.`4648`.Base32.decode(input, strictness: .lenient) == nil)
+        #expect(IETF.RFC.`4648`.Base32.decode(try codes(input)) == nil)
+    }
+
+    @Test func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
+        let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
+            .filter { IETF.RFC.`4648`.Base32.decode($0 + "AAAAAAA") != nil }
+
+        #expect(Set(taken) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz234567".map { String($0) }))
     }
 
     @Test(arguments: ["MZXW0===", "MZXW1===", "MZXW8===", "MZXW9===", "M", "MZX", "MZXW6Y", "MZXW!@#$", "========", "MY======X", "MY======MZXQ====", "MZXW6YTB========"])
