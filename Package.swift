@@ -31,6 +31,8 @@ let package = Package(
             url: "https://github.com/rule-codes/ascii",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -43,6 +45,8 @@ let package = Package(
                 ),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "ASCII Code", package: "ascii"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             swiftSettings: [
                 .enableExperimentalFeature("Lifetimes")
@@ -59,6 +63,8 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 4648"),
                 .product(name: "ASCII Code", package: "ascii"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
         .testTarget(

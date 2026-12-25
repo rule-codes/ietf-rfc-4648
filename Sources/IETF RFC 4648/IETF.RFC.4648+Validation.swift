@@ -2,8 +2,7 @@ extension IETF.RFC.`4648`.Base64 {
 
     @inlinable
     public static func isValid(_ string: some StringProtocol) -> Bool {
-        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return false }
-        return decode(codes) { _ in }
+        fault(in: string) == nil
     }
 }
 
@@ -11,8 +10,7 @@ extension IETF.RFC.`4648`.Base64.URL {
 
     @inlinable
     public static func isValid(_ string: some StringProtocol) -> Bool {
-        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return false }
-        return decode(codes) { _ in }
+        fault(in: string) == nil
     }
 }
 
@@ -20,8 +18,7 @@ extension IETF.RFC.`4648`.Base32 {
 
     @inlinable
     public static func isValid(_ string: some StringProtocol) -> Bool {
-        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return false }
-        return decode(codes) { _ in }
+        fault(in: string) == nil
     }
 }
 
@@ -29,8 +26,7 @@ extension IETF.RFC.`4648`.Base32.Hex {
 
     @inlinable
     public static func isValid(_ string: some StringProtocol) -> Bool {
-        guard let codes = IETF.RFC.`4648`.codes(of: string) else { return false }
-        return decode(codes) { _ in }
+        fault(in: string) == nil
     }
 }
 

@@ -1,6 +1,4 @@
 extension IETF.RFC.`4648`.Base64.Bytes {
 
-    @frozen public enum Error: Swift.Error, Hashable {
-        case invalid
-    }
+    public typealias Error = IETF.RFC.`4648`.Error
 }

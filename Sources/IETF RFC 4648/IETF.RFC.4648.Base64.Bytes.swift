@@ -17,10 +17,7 @@ extension IETF.RFC.`4648`.Base64.Bytes {
 
     @inlinable
     public init(_ text: some StringProtocol) throws(Error) {
-        guard let bytes = IETF.RFC.`4648`.Base64.decode(text, strictness: .strict, padding: .included) else {
-            throw .invalid
-        }
-        self.init(bytes: bytes)
+        self.init(bytes: try IETF.RFC.`4648`.Base64.encodingTable.bytes(of: text.utf8, strictness: .strict, padding: .included))
     }
 
     @inlinable
