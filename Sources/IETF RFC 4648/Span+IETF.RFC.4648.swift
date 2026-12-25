@@ -1,4 +1,4 @@
-import ASCII_Code
+import ASCII
 
 extension Span where Element == Byte {
 

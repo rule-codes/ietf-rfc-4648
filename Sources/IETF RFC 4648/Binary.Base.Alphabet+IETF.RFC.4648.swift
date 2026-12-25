@@ -1,4 +1,4 @@
-public import ASCII_Code
+public import ASCII
 public import Binary
 
 extension Binary.Base.Alphabet {

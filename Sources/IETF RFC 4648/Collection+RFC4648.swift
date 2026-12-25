@@ -1,4 +1,4 @@
-import ASCII_Code
+import ASCII
 
 extension Array where Element == Byte {
 

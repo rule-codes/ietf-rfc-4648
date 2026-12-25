@@ -1,4 +1,4 @@
-import ASCII_Code
+import ASCII
 import Binary
 import IETF_RFC_4648
 import Testing

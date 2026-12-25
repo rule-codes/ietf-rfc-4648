@@ -1,5 +1,5 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
-    import ASCII_Code
+    import ASCII
     import Benchmark
     import Foundation
     import IETF_RFC_4648

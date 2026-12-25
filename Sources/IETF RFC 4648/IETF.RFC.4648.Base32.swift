@@ -1,4 +1,4 @@
-import ASCII_Code
+import ASCII
 public import Binary
 public import Cardinal
 

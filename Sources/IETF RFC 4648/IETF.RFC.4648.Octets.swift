@@ -1,4 +1,4 @@
-public import ASCII_Code
+public import ASCII
 
 extension IETF.RFC.`4648` {
 

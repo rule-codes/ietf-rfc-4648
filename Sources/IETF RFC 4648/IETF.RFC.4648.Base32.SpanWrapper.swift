@@ -1,4 +1,4 @@
-import ASCII_Code
+import ASCII
 
 extension IETF.RFC.`4648`.Base32 {
 
