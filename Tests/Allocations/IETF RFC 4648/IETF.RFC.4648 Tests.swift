@@ -21,7 +21,10 @@
         func `IETF.RFC.4648.Base64.encode(_:into:padding:) appends in place`() {
             var buffer: [ASCII.Code] = []
             buffer.reserveCapacity(256)
-            Self.record("IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection", expected: 0) {
+            Self.record(
+                "IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection",
+                expected: 0
+            ) {
                 Benchmark.consume(IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &buffer))
             }
         }
@@ -30,7 +33,10 @@
         func `IETF.RFC.4648.Base64.encode(_:into:padding:) appends bytes in place`() {
             var buffer: [Byte] = []
             buffer.reserveCapacity(256)
-            Self.record("IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection", expected: 0) {
+            Self.record(
+                "IETF.RFC.`4648`.Base64.encode(_: Bytes, into: inout Buffer, padding: IETF.RFC.`4648`.Padding) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection, Bytes.Element == Byte, Bytes: Collection",
+                expected: 0
+            ) {
                 Benchmark.consume(IETF.RFC.`4648`.Base64.encode(Self.bytes, into: &buffer))
             }
         }
@@ -68,7 +74,10 @@
         @Test
         func `IETF.RFC.4648.Base64.decode(_:into:strictness:padding:) reads a span in place`() {
             let codes = "Zm8=".utf8.map { ASCII.Code($0) }
-            Self.record("IETF.RFC.`4648`.Base64.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+            Self.record(
+                "IETF.RFC.`4648`.Base64.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)",
+                expected: 1
+            ) {
                 do throws(IETF.RFC.`4648`.Error) {
                     Benchmark.consume(
                         try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
@@ -95,7 +104,10 @@
         @Test
         func `IETF.RFC.4648.Base64.URL.decode(_:into:strictness:padding:) reads a span in place`() {
             let codes = "Zm8=".utf8.map { ASCII.Code($0) }
-            Self.record("IETF.RFC.`4648`.Base64.URL.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+            Self.record(
+                "IETF.RFC.`4648`.Base64.URL.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)",
+                expected: 1
+            ) {
                 do throws(IETF.RFC.`4648`.Error) {
                     Benchmark.consume(
                         try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
@@ -122,7 +134,10 @@
         @Test
         func `IETF.RFC.4648.Base32.decode(_:into:strictness:padding:) reads a span in place`() {
             let codes = "MZXQ====".utf8.map { ASCII.Code($0) }
-            Self.record("IETF.RFC.`4648`.Base32.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+            Self.record(
+                "IETF.RFC.`4648`.Base32.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)",
+                expected: 1
+            ) {
                 do throws(IETF.RFC.`4648`.Error) {
                     Benchmark.consume(
                         try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
@@ -149,7 +164,10 @@
         @Test
         func `IETF.RFC.4648.Base32.Hex.decode(_:into:strictness:padding:) reads a span in place`() {
             let codes = "CPNG====".utf8.map { ASCII.Code($0) }
-            Self.record("IETF.RFC.`4648`.Base32.Hex.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)", expected: 1) {
+            Self.record(
+                "IETF.RFC.`4648`.Base32.Hex.decode(_: Swift::Span<ASCII.Code>, into: inout Swift::OutputSpan<Byte>, strictness: IETF.RFC.`4648`.Strictness, padding: IETF.RFC.`4648`.Padding.Requirement)",
+                expected: 1
+            ) {
                 do throws(IETF.RFC.`4648`.Error) {
                     Benchmark.consume(
                         try [Byte](capacity: 8) { output throws(IETF.RFC.`4648`.Error) in
