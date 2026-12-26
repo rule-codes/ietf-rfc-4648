@@ -3,7 +3,7 @@ public import Binary
 public import Cardinal
 
 extension IETF.RFC.`4648`.Base32 {
-    @frozen public enum Hex {
+    public enum Hex {
     }
 }
 

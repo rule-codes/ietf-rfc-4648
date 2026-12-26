@@ -3,7 +3,7 @@ public import Binary
 public import Cardinal
 
 extension IETF.RFC.`4648`.Base64 {
-    @frozen public enum URL {
+    public enum URL {
     }
 }
 
