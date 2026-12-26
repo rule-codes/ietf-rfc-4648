@@ -116,7 +116,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         return Int(clamping: capacity)
     }
 
-    func text(_ bytes: some Collection<Byte>, _ padding: RFC.Padding) -> String {
+    func text(_ bytes: some Swift.Collection<Byte>, _ padding: RFC.Padding) -> String {
         switch self {
         case .base64: String.base64(bytes, padding: padding)
         case .url: String.base64URL(bytes, padding: padding)
@@ -125,7 +125,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
     }
 
-    func append(_ bytes: some Collection<Byte>, to buffer: inout [ASCII.Code], _ padding: RFC.Padding) {
+    func append(_ bytes: some Swift.Collection<Byte>, to buffer: inout [ASCII.Code], _ padding: RFC.Padding) {
         switch self {
         case .base64: RFC.Base64.encode(bytes, into: &buffer, padding: padding)
         case .url: RFC.Base64.URL.encode(bytes, into: &buffer, padding: padding)
@@ -143,7 +143,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
     }
 
-    func bytes(_ codes: some Collection<ASCII.Code>, _ strictness: RFC.Strictness, _ padding: RFC.Padding.Requirement) -> [Byte]? {
+    func bytes(_ codes: some Swift.Collection<ASCII.Code>, _ strictness: RFC.Strictness, _ padding: RFC.Padding.Requirement) -> [Byte]? {
         switch self {
         case .base64: RFC.Base64.decode(codes, strictness: strictness, padding: padding)
         case .url: RFC.Base64.URL.decode(codes, strictness: strictness, padding: padding)
@@ -152,7 +152,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
     }
 
-    func append(_ codes: some Collection<ASCII.Code>, to buffer: inout [Byte], _ strictness: RFC.Strictness, _ padding: RFC.Padding.Requirement) -> Bool {
+    func append(_ codes: some Swift.Collection<ASCII.Code>, to buffer: inout [Byte], _ strictness: RFC.Strictness, _ padding: RFC.Padding.Requirement) -> Bool {
         switch self {
         case .base64: RFC.Base64.decode(codes, into: &buffer, strictness: strictness, padding: padding)
         case .url: RFC.Base64.URL.decode(codes, into: &buffer, strictness: strictness, padding: padding)
@@ -223,8 +223,10 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
                 switch change {
                 case 2, 3: text.insert(faults[Int.random(in: 0..<faults.count, using: &random)], at: Int.random(in: 0...text.count, using: &random))
                 case 4 where !text.isEmpty: text.removeLast(Int.random(in: 1...min(3, text.count), using: &random))
+
                 case 5 where !text.isEmpty:
-                    text[max(0, text.count - 1 - Int.random(in: 0...4, using: &random))] = form.reference.alphabet[Int.random(in: 0..<32, using: &random)]
+                    text[max(0, text.endIndex - 1 - Int.random(in: 0...4, using: &random))] = form.reference.alphabet[Int.random(in: 0..<32, using: &random)]
+
                 default: break
                 }
                 check(form, text)
@@ -260,20 +262,22 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
     }
 
-    @Test(arguments: [
-        ("Zg==", nil),
-        ("Zm9v!mFy", refused(0x21, at: 4)),
-        ("Zm9vYmFyZm9vYmFyZm9v*m==", refused(0x2A, at: 20)),
-        ("Zm9v Zg==", refused(0x20, at: 4)),
-        ("Zm9vé", refused(0xC3, at: 4)),
-        ("Zh==", refused(0x68, at: 1)),
-        ("Zg==Zg==", refused(0x5A, at: 4)),
-        ("Zg=v", refused(0x76, at: 3)),
-        ("Z===", refused(0x3D, at: 1)),
-        ("====", refused(0x3D, at: 0)),
-        ("Zg", .length(2)),
-        ("Zm9vZg=", .length(7)),
-    ] as [(String, IETF.RFC.`4648`.Error?)])
+    @Test(
+        arguments: [
+            ("Zg==", nil),
+            ("Zm9v!mFy", refused(0x21, at: 4)),
+            ("Zm9vYmFyZm9vYmFyZm9v*m==", refused(0x2A, at: 20)),
+            ("Zm9v Zg==", refused(0x20, at: 4)),
+            ("Zm9vé", refused(0xC3, at: 4)),
+            ("Zh==", refused(0x68, at: 1)),
+            ("Zg==Zg==", refused(0x5A, at: 4)),
+            ("Zg=v", refused(0x76, at: 3)),
+            ("Z===", refused(0x3D, at: 1)),
+            ("====", refused(0x3D, at: 0)),
+            ("Zg", .length(2)),
+            ("Zm9vZg=", .length(7)),
+        ] as [(String, IETF.RFC.`4648`.Error?)]
+    )
     func `a refusal names the length, or the byte and its place`(text: String, expected: IETF.RFC.`4648`.Error?) {
         #expect(IETF.RFC.`4648`.Base64.fault(in: text) == expected)
     }
