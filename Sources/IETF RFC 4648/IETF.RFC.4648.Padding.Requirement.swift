@@ -17,9 +17,9 @@ extension IETF.RFC.`4648`.Padding.Requirement {
     @inlinable
     package var rule: Binary.Base.Padding {
         switch self {
-        case .included: .required(IETF.RFC.`4648`.padding.byte)
+        case .included: .required
         case .omitted: .absent
-        case .optional: .optional(IETF.RFC.`4648`.padding.byte)
+        case .optional: .optional
         }
     }
 }

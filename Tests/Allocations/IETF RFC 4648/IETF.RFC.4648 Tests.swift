@@ -63,11 +63,15 @@
         @Test
         func `IETF.RFC.4648.Base64.encode(_:into:padding:) writes a span in place`() {
             Self.record("IETF.RFC.`4648`.Base64.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
-                Benchmark.consume(
-                    [ASCII.Code](capacity: 8) { output in
-                        IETF.RFC.`4648`.Base64.encode(Self.bytes.span, into: &output)
-                    }
-                )
+                do throws(Binary.Base.Encode.Error) {
+                    Benchmark.consume(
+                        try [ASCII.Code](capacity: 8) { output throws(Binary.Base.Encode.Error) in
+                            try IETF.RFC.`4648`.Base64.encode(Self.bytes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -93,11 +97,15 @@
         @Test
         func `IETF.RFC.4648.Base64.URL.encode(_:into:padding:) writes a span in place`() {
             Self.record("IETF.RFC.`4648`.Base64.URL.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
-                Benchmark.consume(
-                    [ASCII.Code](capacity: 8) { output in
-                        IETF.RFC.`4648`.Base64.URL.encode(Self.bytes.span, into: &output)
-                    }
-                )
+                do throws(Binary.Base.Encode.Error) {
+                    Benchmark.consume(
+                        try [ASCII.Code](capacity: 8) { output throws(Binary.Base.Encode.Error) in
+                            try IETF.RFC.`4648`.Base64.URL.encode(Self.bytes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -123,11 +131,15 @@
         @Test
         func `IETF.RFC.4648.Base32.encode(_:into:padding:) writes a span in place`() {
             Self.record("IETF.RFC.`4648`.Base32.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
-                Benchmark.consume(
-                    [ASCII.Code](capacity: 8) { output in
-                        IETF.RFC.`4648`.Base32.encode(Self.bytes.span, into: &output)
-                    }
-                )
+                do throws(Binary.Base.Encode.Error) {
+                    Benchmark.consume(
+                        try [ASCII.Code](capacity: 8) { output throws(Binary.Base.Encode.Error) in
+                            try IETF.RFC.`4648`.Base32.encode(Self.bytes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -153,11 +165,15 @@
         @Test
         func `IETF.RFC.4648.Base32.Hex.encode(_:into:padding:) writes a span in place`() {
             Self.record("IETF.RFC.`4648`.Base32.Hex.encode(_: Swift::Span<Byte>, into: inout Swift::OutputSpan<ASCII.Code>, padding: IETF.RFC.`4648`.Padding)", expected: 1) {
-                Benchmark.consume(
-                    [ASCII.Code](capacity: 8) { output in
-                        IETF.RFC.`4648`.Base32.Hex.encode(Self.bytes.span, into: &output)
-                    }
-                )
+                do throws(Binary.Base.Encode.Error) {
+                    Benchmark.consume(
+                        try [ASCII.Code](capacity: 8) { output throws(Binary.Base.Encode.Error) in
+                            try IETF.RFC.`4648`.Base32.Hex.encode(Self.bytes.span, into: &output)
+                        }
+                    )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 

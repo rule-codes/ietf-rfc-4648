@@ -94,7 +94,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
     }
 
-    func length(_ count: Int, _ padding: RFC.Padding) -> Cardinal {
+    func length(_ count: Int, _ padding: RFC.Padding) -> Cardinal? {
         let count = Cardinal(UInt(count))
         return switch self {
         case .base64: RFC.Base64.length(encoding: count, padding: padding)
@@ -134,12 +134,12 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
     }
 
-    func write(_ bytes: [Byte], into output: inout OutputSpan<ASCII.Code>, _ padding: RFC.Padding) {
+    func write(_ bytes: [Byte], into output: inout OutputSpan<ASCII.Code>, _ padding: RFC.Padding) throws(Binary.Base.Encode.Error) {
         switch self {
-        case .base64: RFC.Base64.encode(bytes.span, into: &output, padding: padding)
-        case .url: RFC.Base64.URL.encode(bytes.span, into: &output, padding: padding)
-        case .base32: RFC.Base32.encode(bytes.span, into: &output, padding: padding)
-        case .hex: RFC.Base32.Hex.encode(bytes.span, into: &output, padding: padding)
+        case .base64: try RFC.Base64.encode(bytes.span, into: &output, padding: padding)
+        case .url: try RFC.Base64.URL.encode(bytes.span, into: &output, padding: padding)
+        case .base32: try RFC.Base32.encode(bytes.span, into: &output, padding: padding)
+        case .hex: try RFC.Base32.Hex.encode(bytes.span, into: &output, padding: padding)
         }
     }
 
@@ -189,7 +189,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
     static let lengths = Array(0...260) + [719, 720, 721, 1025]
 
     @Test(arguments: Form.allCases)
-    private func `seeded bytes of every length are written as the definition says, by every route`(form: Form) {
+    private func `seeded bytes of every length are written as the definition says, by every route`(form: Form) throws {
         var random = Seeded(state: 4648)
         for length in Self.lengths {
             let raw = (0..<length).map { _ in UInt8.random(in: 0...255, using: &random) }
@@ -200,7 +200,9 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
                 form.append(bytes, to: &appended, padding)
                 var gathered: [ASCII.Code] = []
                 form.append(bytes.lazy.map { $0 }, to: &gathered, padding)
-                let written = [ASCII.Code](capacity: expected.count) { output in form.write(bytes, into: &output, padding) }
+                let written = try [ASCII.Code](capacity: expected.count) { output throws(Binary.Base.Encode.Error) in
+                    try form.write(bytes, into: &output, padding)
+                }
 
                 #expect(Array(form.text(bytes, padding).utf8) == expected)
                 #expect(appended.map(\.underlying) == expected)
@@ -297,5 +299,23 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
         }
 
         #expect(bytes == [Byte(bitPattern: 7)])
+    }
+
+    @Test(arguments: Form.allCases)
+    private func `text longer than the caller's memory is refused`(form: Form) {
+        let bytes = [Byte](repeating: Byte(bitPattern: 7), count: 20)
+        let written = [ASCII.Code](capacity: form.text(bytes, .included).utf8.count) { output in
+            output.append(ASCII.Code(0x2A))
+            #expect(throws: Binary.Base.Encode.Error.full) { try form.write(bytes, into: &output, .included) }
+        }
+
+        #expect(written == [ASCII.Code(0x2A)])
+    }
+
+    @Test func `a length no number holds is nil`() {
+        #expect(RFC.Base64.length(encoding: .max) == nil)
+        #expect(RFC.Base64.URL.length(encoding: .max) == nil)
+        #expect(RFC.Base32.length(encoding: .max) == nil)
+        #expect(RFC.Base32.Hex.length(encoding: .max) == nil)
     }
 }

@@ -12,7 +12,7 @@ extension IETF.RFC.`4648`.Base64.URL {
 
 extension IETF.RFC.`4648`.Base64.URL {
     public static let alphabet = Binary.Base.`64`.Alphabet(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        constant: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
     )
 }
 
@@ -158,8 +158,8 @@ extension IETF.RFC.`4648`.Base64.URL.Wrapper where Wrapped: StringProtocol {
 
 extension IETF.RFC.`4648`.Base64.URL {
     @inlinable
-    public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal {
-        alphabet.length(encoding: count, pad: padding.pad)
+    public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal? {
+        alphabet.length(encoding: count, padding: padding.rule)
     }
 
     @inlinable
@@ -173,8 +173,8 @@ extension IETF.RFC.`4648`.Base64.URL {
         _ bytes: Swift::Span<Byte>,
         into output: inout Swift::OutputSpan<ASCII.Code>,
         padding: IETF.RFC.`4648`.Padding = .included
-    ) {
-        alphabet.write(bytes, into: &output, padding: padding)
+    ) throws(Binary.Base.Encode.Error) {
+        try alphabet.write(bytes, into: &output, padding: padding)
     }
 
     @inlinable

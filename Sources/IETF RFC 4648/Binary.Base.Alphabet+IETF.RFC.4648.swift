@@ -3,21 +3,29 @@ public import Binary
 
 extension Binary.Base.Alphabet {
 
+    init(constant symbols: String, `case`: Binary.Base.Sensitivity = .matched) {
+        guard let alphabet = Self(symbols, case: `case`) else {
+            preconditionFailure("an alphabet of RFC 4648 has distinct symbols, one for each value")
+        }
+        self = alphabet
+    }
+}
+
+extension Binary.Base.Alphabet {
+
     @inlinable
     package func text(of bytes: some Swift::Collection<Byte>, padding: IETF.RFC.`4648`.Padding) -> String {
-        encode(bytes, pad: padding.pad)
+        encode(bytes, padding: padding.rule)
     }
 
     @inlinable
     package func codes(of bytes: some Swift::Collection<Byte>, padding: IETF.RFC.`4648`.Padding) -> [ASCII.Code] {
-        let count = Int(clamping: length(encoding: Cardinal(UInt(bytes.count)), pad: padding.pad))
-        return unsafe [ASCII.Code](unsafeUninitializedCapacity: count) { buffer, count in
-            count = unsafe buffer.withMemoryRebound(to: Byte.self) { buffer in
-                var octets = unsafe Swift::OutputSpan(buffer: buffer, initializedCount: 0)
-                encode(bytes, into: &octets, pad: padding.pad)
-                return unsafe octets.finalize(for: buffer)
-            }
+        var codes: [ASCII.Code] = []
+        if let length = length(encoding: Cardinal(UInt(bytes.count)), padding: padding.rule) {
+            codes.reserveCapacity(Int(clamping: length))
         }
+        append(bytes, to: &codes, padding: padding)
+        return codes
     }
 
     @inlinable
@@ -28,7 +36,7 @@ extension Binary.Base.Alphabet {
         dropping zeros: Int = 0
     ) {
         var zeros = zeros
-        encode(bytes, pad: padding.pad) { octets in
+        encode(bytes, padding: padding.rule) { octets in
             octets.withUnsafeBufferPointer { octets in
                 let dropped = min(zeros, octets.count)
                 zeros -= dropped
@@ -44,8 +52,10 @@ extension Binary.Base.Alphabet {
         _ bytes: Swift::Span<Byte>,
         into output: inout Swift::OutputSpan<ASCII.Code>,
         padding: IETF.RFC.`4648`.Padding
-    ) {
-        IETF.RFC.`4648`.octets(of: &output) { encode(bytes, into: &$0, pad: padding.pad) }
+    ) throws(Binary.Base.Encode.Error) {
+        try IETF.RFC.`4648`.octets(of: &output) { output throws(Binary.Base.Encode.Error) in
+            try encode(bytes, into: &output, padding: padding.rule)
+        }
     }
 }
 

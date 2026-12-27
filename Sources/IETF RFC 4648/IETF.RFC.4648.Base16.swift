@@ -7,10 +7,10 @@ extension IETF.RFC.`4648` {
 }
 
 extension IETF.RFC.`4648`.Base16 {
-    public static let alphabet = Binary.Base.`16`.Alphabet("0123456789ABCDEF", case: .ignored)
+    public static let alphabet = Binary.Base.`16`.Alphabet(constant: "0123456789ABCDEF", case: .ignored)
 
     @usableFromInline
-    static let lowercase = Binary.Base.`16`.Alphabet("0123456789abcdef", case: .ignored)
+    static let lowercase = Binary.Base.`16`.Alphabet(constant: "0123456789abcdef", case: .ignored)
 
     @inlinable
     static func alphabet(_ `case`: ASCII.Case) -> Binary.Base.`16`.Alphabet {

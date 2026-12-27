@@ -17,7 +17,7 @@ extension IETF.RFC.`4648`.Base64.Bytes {
 
     @inlinable
     public init(_ text: some StringProtocol) throws(Error) {
-        self.init(bytes: try IETF.RFC.`4648`.Base64.alphabet.bytes(of: text, strictness: .strict, padding: .required(IETF.RFC.`4648`.padding.byte)))
+        self.init(bytes: try IETF.RFC.`4648`.Base64.alphabet.bytes(of: text, strictness: .strict, padding: .required))
     }
 
     @inlinable

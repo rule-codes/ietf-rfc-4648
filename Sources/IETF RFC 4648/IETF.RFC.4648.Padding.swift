@@ -13,10 +13,10 @@ extension IETF.RFC.`4648` {
 extension IETF.RFC.`4648`.Padding {
 
     @inlinable
-    package var pad: Byte? {
+    package var rule: Binary.Base.Padding {
         switch self {
-        case .included: IETF.RFC.`4648`.padding.byte
-        case .omitted: nil
+        case .included: .required
+        case .omitted: .absent
         }
     }
 }

@@ -12,7 +12,7 @@ extension IETF.RFC.`4648`.Base64 {
 
 extension IETF.RFC.`4648`.Base64 {
     public static let alphabet = Binary.Base.`64`.Alphabet(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        constant: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
     )
 }
 
@@ -32,7 +32,7 @@ extension IETF.RFC.`4648`.Base64 {
         into buffer: inout Buffer,
         padding: IETF.RFC.`4648`.Padding = .included
     ) where Bytes.Element == Byte, Buffer.Element == Byte {
-        alphabet.encode(bytes, pad: padding.pad) { octets in
+        alphabet.encode(bytes, padding: padding.rule) { octets in
             octets.withUnsafeBufferPointer { unsafe buffer.append(contentsOf: $0) }
         }
     }
@@ -43,7 +43,7 @@ extension IETF.RFC.`4648`.Base64 {
         into string: inout String,
         padding: IETF.RFC.`4648`.Padding = .included
     ) where Bytes.Element == Byte {
-        alphabet.encode(bytes, into: &string, pad: padding.pad)
+        alphabet.encode(bytes, into: &string, padding: padding.rule)
     }
 
     @inlinable
@@ -185,8 +185,8 @@ extension IETF.RFC.`4648`.Base64.Wrapper where Wrapped: StringProtocol {
 
 extension IETF.RFC.`4648`.Base64 {
     @inlinable
-    public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal {
-        alphabet.length(encoding: count, pad: padding.pad)
+    public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal? {
+        alphabet.length(encoding: count, padding: padding.rule)
     }
 
     @inlinable
@@ -200,8 +200,8 @@ extension IETF.RFC.`4648`.Base64 {
         _ bytes: Swift::Span<Byte>,
         into output: inout Swift::OutputSpan<ASCII.Code>,
         padding: IETF.RFC.`4648`.Padding = .included
-    ) {
-        alphabet.write(bytes, into: &output, padding: padding)
+    ) throws(Binary.Base.Encode.Error) {
+        try alphabet.write(bytes, into: &output, padding: padding)
     }
 
     @inlinable

@@ -12,7 +12,7 @@ extension IETF.RFC.`4648`.Base32 {
 
 extension IETF.RFC.`4648`.Base32 {
     public static let alphabet = Binary.Base.`32`.Alphabet(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
+        constant: "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
         case: .ignored
     )
 }
@@ -166,8 +166,8 @@ extension IETF.RFC.`4648`.Base32.Wrapper where Wrapped: StringProtocol {
 
 extension IETF.RFC.`4648`.Base32 {
     @inlinable
-    public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal {
-        alphabet.length(encoding: count, pad: padding.pad)
+    public static func length(encoding count: Cardinal, padding: IETF.RFC.`4648`.Padding = .included) -> Cardinal? {
+        alphabet.length(encoding: count, padding: padding.rule)
     }
 
     @inlinable
@@ -181,8 +181,8 @@ extension IETF.RFC.`4648`.Base32 {
         _ bytes: Swift::Span<Byte>,
         into output: inout Swift::OutputSpan<ASCII.Code>,
         padding: IETF.RFC.`4648`.Padding = .included
-    ) {
-        alphabet.write(bytes, into: &output, padding: padding)
+    ) throws(Binary.Base.Encode.Error) {
+        try alphabet.write(bytes, into: &output, padding: padding)
     }
 
     @inlinable

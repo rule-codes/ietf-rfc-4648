@@ -21,15 +21,15 @@ extension IETF.RFC.`4648` {
 
     @inlinable
     @_lifetime(output: copy output)
-    package static func octets(
+    package static func octets<Failure: Swift.Error>(
         of output: inout Swift::OutputSpan<ASCII.Code>,
-        _ body: (inout Swift::OutputSpan<Byte>) -> Void
-    ) {
-        unsafe output.withUnsafeMutableBufferPointer { buffer, count in
+        _ body: (inout Swift::OutputSpan<Byte>) throws(Failure) -> Void
+    ) throws(Failure) {
+        try unsafe output.withUnsafeMutableBufferPointer { buffer, count throws(Failure) in
             let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer[count...])
-            count += unsafe free.withMemoryRebound(to: Byte.self) { free in
+            count += try unsafe free.withMemoryRebound(to: Byte.self) { free throws(Failure) in
                 var octets = unsafe Swift::OutputSpan(buffer: free, initializedCount: 0)
-                body(&octets)
+                try body(&octets)
                 return unsafe octets.finalize(for: free)
             }
         }
