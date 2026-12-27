@@ -9,12 +9,7 @@ extension Data {
     }
 
     public init?(base64URLEncoded string: String) {
-        var data = Data()
-        let fault = IETF.RFC.`4648`.Base64.URL.alphabet.read(string, strictness: .strict, padding: IETF.RFC.`4648`.Padding.Requirement.optional.rule) { bytes in
-            bytes.withUnsafeBytes { unsafe data.append(contentsOf: $0) }
-        }
-        guard fault == nil else { return nil }
-        self = data
+        self.init(reading: string, in: IETF.RFC.`4648`.Base64.URL.alphabet, padding: .optional)
     }
 }
 
@@ -25,12 +20,7 @@ extension Data {
     }
 
     public init?(base32Encoded string: String) {
-        var data = Data()
-        let fault = IETF.RFC.`4648`.Base32.alphabet.read(string, strictness: .strict, padding: IETF.RFC.`4648`.Padding.Requirement.optional.rule) { bytes in
-            bytes.withUnsafeBytes { unsafe data.append(contentsOf: $0) }
-        }
-        guard fault == nil else { return nil }
-        self = data
+        self.init(reading: string, in: IETF.RFC.`4648`.Base32.alphabet, padding: .optional)
     }
 }
 
@@ -41,12 +31,7 @@ extension Data {
     }
 
     public init?(base32HexEncoded string: String) {
-        var data = Data()
-        let fault = IETF.RFC.`4648`.Base32.Hex.alphabet.read(string, strictness: .strict, padding: IETF.RFC.`4648`.Padding.Requirement.optional.rule) { bytes in
-            bytes.withUnsafeBytes { unsafe data.append(contentsOf: $0) }
-        }
-        guard fault == nil else { return nil }
-        self = data
+        self.init(reading: string, in: IETF.RFC.`4648`.Base32.Hex.alphabet, padding: .optional)
     }
 }
 
@@ -57,11 +42,21 @@ extension Data {
     }
 
     public init?(hexEncoded string: String) {
-        var data = Data()
-        let fault = IETF.RFC.`4648`.Base16.alphabet.read(string, strictness: .strict, padding: .absent) { bytes in
-            bytes.withUnsafeBytes { unsafe data.append(contentsOf: $0) }
+        self.init(reading: string, in: IETF.RFC.`4648`.Base16.alphabet, padding: .absent)
+    }
+}
+
+extension Data {
+
+    private init?<let bits: Int>(
+        reading string: String,
+        in alphabet: Binary.Base.Alphabet<bits>,
+        padding: Binary.Base.Padding
+    ) {
+        self.init()
+        let fault = alphabet.read(string, strictness: .strict, padding: padding) { bytes in
+            bytes.withUnsafeBytes { unsafe self.append(contentsOf: $0) }
         }
         guard fault == nil else { return nil }
-        self = data
     }
 }

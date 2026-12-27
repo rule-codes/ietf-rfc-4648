@@ -38,9 +38,8 @@ extension Binary.Base.Alphabet {
         var zeros = zeros
         encode(bytes, padding: padding.rule) { octets in
             octets.withUnsafeBufferPointer { octets in
-                let dropped = min(zeros, octets.count)
-                zeros -= dropped
-                let rest = unsafe UnsafeBufferPointer(rebasing: octets[dropped...])
+                let rest = unsafe UnsafeBufferPointer(rebasing: octets.dropFirst(max(zeros, 0)))
+                zeros &-= min(zeros, octets.count)
                 unsafe rest.withMemoryRebound(to: ASCII.Code.self) { unsafe buffer.append(contentsOf: $0) }
             }
         }
@@ -147,12 +146,16 @@ extension Binary.Base.Alphabet {
         padding: Binary.Base.Padding
     ) -> T? {
         var value: T = 0
-        var count = 0
+        var free = MemoryLayout<T>.size
         let failure = read(codes, strictness: .strict, padding: padding) { bytes in
+            guard bytes.count <= free else {
+                free = -1
+                return
+            }
             for place in bytes.indices { value = (value &<< 8) | T(truncatingIfNeeded: bytes[place].bitPattern) }
-            count += bytes.count
+            free -= bytes.count
         }
-        guard failure == nil, count == MemoryLayout<T>.size else { return nil }
+        guard failure == nil, free == 0 else { return nil }
         return value
     }
 }

@@ -1,0 +1,93 @@
+[
+  {
+    "place": "Sources/IETF RFC 4648 Foundation Integration/Data+RFC4648.swift init unseen",
+    "digest": "e52fc97f44c88be4-bb37df735002a01a",
+    "claim": "safe",
+    "reason": "Data.init() takes no value, so there is none it can refuse.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648 Foundation Integration/Data+RFC4648.swift init unseen",
+    "digest": "3ef264d7181fc5f6-bb37df735002a01a",
+    "claim": "safe",
+    "reason": "append(contentsOf:) takes a buffer of any length and copies its bytes. The buffer is the one withUnsafeBytes of the span lends for the length of this call, so it is valid while it is read.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift init precondition",
+    "digest": "1806a73902732ead-41a009b697e13ba8",
+    "claim": "safe",
+    "reason": "The initializer is internal, and its only callers are the six constants alphabet and lowercase of Base16, Base32, Base32.Hex, Base64 and Base64.URL. Each hands over the 16, 32 or 64 symbols its base asks for, no symbol twice, none in both cases where case is ignored, and none the equals sign, so an alphabet is made of each. No caller hands over a value from outside.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift append unseen",
+    "digest": "bb0d4d5bec0767ec-7982527f46695529",
+    "claim": "safe",
+    "reason": "ASCII.Code and Byte are each one stored UInt8, so size, stride and alignment are the same, and any buffer of the one, an empty one included, is a buffer of the other. rest is a part of the octets the enclosing closure lends, cut by dropFirst, which stops at the end.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift read unseen",
+    "digest": "d8ca44c6b2776fb0-c1dedbbd74fc6723",
+    "claim": "safe",
+    "reason": "Byte and ASCII.Code are each one stored UInt8, so size, stride and alignment are the same, and any buffer of the one, an empty one included, is a buffer of the other. codes is the whole buffer withUnsafeBufferPointer lends for this closure.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.BigEndian.swift withContiguousStorageIfAvailable unseen",
+    "digest": "dcdb0e0c56d62486-99c145941eeaa368",
+    "claim": "safe",
+    "reason": "Byte is one stored UInt8, so its stride is 1 and its alignment is 1: every address and every count of raw bytes fits. bytes is the whole buffer withUnsafeBytes(of:) lends for this closure on the line above.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Internal.swift codes call",
+    "digest": "c45c413f7cf80e14-164e6ddb4843855d",
+    "claim": "safe",
+    "reason": "The guard above returns nil unless isASCII(string) holds, which asks of every byte of string.utf8 that it is below 0x80, and the map reads that same view of the same string.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Internal.swift octets unseen",
+    "digest": "3c00c6c764a42d60-20d5c419119ca002",
+    "claim": "safe",
+    "reason": "Byte and ASCII.Code are each one stored UInt8, so size, stride and alignment are the same. free is the part of buffer from count on, and count is the initialized count withUnsafeMutableBufferPointer hands over, which is at most the count of buffer.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Internal.swift octets unseen",
+    "digest": "893d54663939eee7-20d5c419119ca002",
+    "claim": "safe",
+    "reason": "finalize(for:) asks for the buffer the span was made of, and octets is made of free two lines above. The function is not public, and its only caller, Binary.Base.Alphabet.write, hands over a body that appends to the span and never puts another in its place.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Octets.swift withContiguousStorageIfAvailable unseen",
+    "digest": "505e2500a366dbc5-74938fe8f4f45b0c",
+    "claim": "safe",
+    "reason": "Byte and ASCII.Code are each one stored UInt8, so size, stride and alignment are the same, and any buffer of the one, an empty one included, is a buffer of the other. codes is the whole buffer withContiguousStorageIfAvailable lends for this closure.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift Binary.Base.Alphabet.init unrun",
+    "digest": "39d345a9c5f99a63",
+    "claim": "unreachable",
+    "reason": "Binary.Base.Alphabet has only initializers that can fail, so the compiler asks for this branch. The initializer is internal, and its only callers are the six constants alphabet and lowercase of Base16, Base32, Base32.Hex, Base64 and Base64.URL, whose symbols are distinct and as many as the base has values; the tests read and write with all six.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.BigEndian.swift IETF.RFC.`4648`.BigEndian.withContiguousStorageIfAvailable result",
+    "digest": "26fe8518fba3ae19",
+    "claim": "unnoticeable",
+    "reason": "The change only alters speed: without storage to read at once, the same bytes are read one by one through subscript(position:), and a test compares both ways at the widest integer.",
+    "writer": 9828
+  },
+  {
+    "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Octets.swift IETF.RFC.`4648`.Octets.withContiguousStorageIfAvailable result",
+    "digest": "396900052773c230",
+    "claim": "unnoticeable",
+    "reason": "The change only alters speed: without storage to read at once, the same bytes are read one by one through subscript(position:). The seeded tests read each text as an array and as a lazy collection without storage, to the same bytes and the same errors.",
+    "writer": 9828
+  }
+]

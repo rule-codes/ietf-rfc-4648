@@ -8,6 +8,57 @@ private func octets(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPatte
 private func codes(_ text: String) throws -> [ASCII.Code] { try text.utf8.map { try ASCII.Code(Byte(bitPattern: $0)) } }
 private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(\.underlying), as: UTF8.self) }
 
+private struct Narrow<let bits: Int>: FixedWidthInteger, UnsignedInteger {
+    static var bitWidth: Int { bits }
+    static var mask: UInt8 { .max >> (8 - bits) }
+
+    let storage: UInt8
+
+    init(storage: UInt8) { self.storage = storage & Self.mask }
+    init(integerLiteral value: UInt8) { self.init(storage: value) }
+    init<T: BinaryInteger>(_ source: T) { self.init(storage: UInt8(source)) }
+    init<T: BinaryInteger>(truncatingIfNeeded source: T) { self.init(storage: UInt8(truncatingIfNeeded: source)) }
+    init(_truncatingBits bits: UInt) { self.init(storage: UInt8(truncatingIfNeeded: bits)) }
+
+    var words: UInt8.Words { storage.words }
+    var magnitude: Self { self }
+    var nonzeroBitCount: Int { storage.nonzeroBitCount }
+    var leadingZeroBitCount: Int { storage.leadingZeroBitCount - 8 + bits }
+    var trailingZeroBitCount: Int { Swift.min(storage.trailingZeroBitCount, bits) }
+    var byteSwapped: Self { self }
+
+    private func report(_ value: Int) -> (partialValue: Self, overflow: Bool) {
+        let partial = Self(storage: UInt8(truncatingIfNeeded: value))
+        return (partial, Int(partial.storage) != value)
+    }
+
+    func addingReportingOverflow(_ other: Self) -> (partialValue: Self, overflow: Bool) { report(Int(storage) + Int(other.storage)) }
+    func subtractingReportingOverflow(_ other: Self) -> (partialValue: Self, overflow: Bool) { report(Int(storage) - Int(other.storage)) }
+    func multipliedReportingOverflow(by other: Self) -> (partialValue: Self, overflow: Bool) { report(Int(storage) * Int(other.storage)) }
+    func dividedReportingOverflow(by other: Self) -> (partialValue: Self, overflow: Bool) { report(Int(storage) / Int(other.storage)) }
+    func remainderReportingOverflow(dividingBy other: Self) -> (partialValue: Self, overflow: Bool) { report(Int(storage) % Int(other.storage)) }
+    func dividingFullWidth(_ dividend: (high: Self, low: Self)) -> (quotient: Self, remainder: Self) {
+        let whole = Int(dividend.high.storage) << bits | Int(dividend.low.storage)
+        return (report(whole / Int(storage)).partialValue, report(whole % Int(storage)).partialValue)
+    }
+
+    static func + (left: Self, right: Self) -> Self { Self(left.storage + right.storage) }
+    static func - (left: Self, right: Self) -> Self { Self(left.storage - right.storage) }
+    static func * (left: Self, right: Self) -> Self { Self(left.storage * right.storage) }
+    static func / (left: Self, right: Self) -> Self { Self(left.storage / right.storage) }
+    static func % (left: Self, right: Self) -> Self { Self(left.storage % right.storage) }
+    static func += (left: inout Self, right: Self) { left = left + right }
+    static func -= (left: inout Self, right: Self) { left = left - right }
+    static func *= (left: inout Self, right: Self) { left = left * right }
+    static func /= (left: inout Self, right: Self) { left = left / right }
+    static func %= (left: inout Self, right: Self) { left = left % right }
+    static func &= (left: inout Self, right: Self) { left = Self(storage: left.storage & right.storage) }
+    static func |= (left: inout Self, right: Self) { left = Self(storage: left.storage | right.storage) }
+    static func ^= (left: inout Self, right: Self) { left = Self(storage: left.storage ^ right.storage) }
+    static func &>>= (left: inout Self, right: Self) { left = Self(storage: left.storage &>> (right.storage % UInt8(bits))) }
+    static func &<<= (left: inout Self, right: Self) { left = Self(storage: left.storage &<< (right.storage % UInt8(bits))) }
+}
+
 @Suite struct `IETF.RFC.4648.Base16 Tests` {
     static let bytes = octets("foob")
     static let encoded = "666F6F62"
@@ -58,6 +109,28 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(text(short) == trimmed)
     }
 
+    private static func trimmed(_ value: some FixedWidthInteger) -> String {
+        var buffer: [ASCII.Code] = []
+        IETF.RFC.`4648`.Base16.encode(value, into: &buffer, width: .trimmed)
+        return text(buffer)
+    }
+
+    @Test(arguments: [0, 1, 0xF, 0x10, 0xFF, 0x100, 0xDEAD_BEEF, .max - 1, .max] as [UInt64])
+    func `a trimmed integer is written as the standard library writes it in radix 16`(value: UInt64) {
+        #expect(Self.trimmed(value) == String(value, radix: 16, uppercase: true))
+        #expect(Self.trimmed(UInt128(value) << 64) == String(UInt128(value) << 64, radix: 16, uppercase: true))
+        #expect(Self.trimmed(UInt8(truncatingIfNeeded: value)) == String(UInt8(truncatingIfNeeded: value), radix: 16, uppercase: true))
+        #expect(Self.trimmed(Int8(truncatingIfNeeded: value)) == String(UInt8(truncatingIfNeeded: value), radix: 16, uppercase: true))
+    }
+
+    @Test func `an integer narrower than a byte is trimmed to its one digit`() {
+        #expect(Self.trimmed(Narrow<1>(storage: 0)) == "0")
+        #expect(Self.trimmed(Narrow<1>(storage: 1)) == "1")
+        #expect(Self.trimmed(Narrow<4>(storage: 0)) == "0")
+        #expect(Self.trimmed(Narrow<4>(storage: 0xA)) == "A")
+        #expect(Self.trimmed(Narrow<6>(storage: 0x3F)) == "3F")
+    }
+
     @Test func `one code or two stand for a value`() {
         #expect(IETF.RFC.`4648`.Base16.decode(nibble: .C) == 12)
         #expect(IETF.RFC.`4648`.Base16.decode(nibble: .G) == nil)
@@ -95,6 +168,22 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect("0x666F".hex.decoded() == nil)
         #expect([Byte](hexEncoded: "0x666F") == nil)
         #expect([Byte](hexEncoded: "0x666F", prefix: .accepted) == octets([0x66, 0x6F]))
+    }
+
+    @Test(arguments: [("0xDEAD", [0xDE, 0xAD]), ("DEAD", [0xDE, 0xAD]), ("00DE", [0x00, 0xDE]), ("0x", []), ("0b11", [0x0B, 0x11]), ("x0", nil)] as [(String, [UInt8]?)])
+    func `an accepted prefix is passed over by every reader, and text without one is read whole`(input: String, expected: [UInt8]?) throws {
+        let expected = expected.map(octets)
+        var buffer: [Byte] = []
+        let whole = IETF.RFC.`4648`.Base16.decode(try codes(input), into: &buffer, prefix: .accepted)
+
+        #expect((whole ? buffer : nil) == expected)
+        #expect(IETF.RFC.`4648`.Base16.decode(try codes(input), prefix: .accepted) == expected)
+        #expect(IETF.RFC.`4648`.Base16.decode(input, prefix: .accepted) == expected)
+    }
+
+    @Test func `text outside ASCII is refused where a prefix is accepted`() {
+        #expect(IETF.RFC.`4648`.Base16.decode("0xé6", prefix: .accepted) == nil)
+        #expect(IETF.RFC.`4648`.Base16.decode("é", prefix: .accepted) == nil)
     }
 
     @Test func `no line feed or carriage return is added`() {

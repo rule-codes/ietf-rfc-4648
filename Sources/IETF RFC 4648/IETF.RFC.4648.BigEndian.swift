@@ -23,7 +23,7 @@ extension IETF.RFC.`4648`.BigEndian: RandomAccessCollection {
 
     @inlinable
     package subscript(position: Int) -> Byte {
-        let shift = (MemoryLayout<T>.size - 1 - position) * 8
+        let shift = (MemoryLayout<T>.size &- 1 &- position) &* 8
         return Byte(bitPattern: UInt8(truncatingIfNeeded: value >> shift))
     }
 

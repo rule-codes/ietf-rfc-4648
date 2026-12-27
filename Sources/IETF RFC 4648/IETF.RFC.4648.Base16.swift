@@ -29,7 +29,9 @@ extension IETF.RFC.`4648`.Base16 {
         `case`: ASCII.Case = .upper,
         width: IETF.RFC.`4648`.Base16.Width = .fixed
     ) where Buffer.Element == ASCII.Code {
-        let zeros = width == .trimmed ? min(value.leadingZeroBitCount / 4, T.bitWidth / 4 - 1) : 0
+        let size = MemoryLayout<T>.size
+        let unused = size &* 8 &- T.bitWidth &+ value.leadingZeroBitCount
+        let zeros = width == .trimmed ? min(unused / 4, size &* 2 &- 1) : 0
         alphabet(`case`).append(IETF.RFC.`4648`.BigEndian(value), to: &buffer, padding: .omitted, dropping: zeros)
     }
 
@@ -234,16 +236,17 @@ extension IETF.RFC.`4648`.Base16.Wrapper where Wrapped: StringProtocol {
 
 extension IETF.RFC.`4648`.Base16 {
     @inlinable
-    package static func string(
-        _ bytes: some Swift::Collection<Byte>,
-        prefix: String = "",
-        `case`: ASCII.Case
-    ) -> String {
-        let alphabet = alphabet(`case`)
-        guard !prefix.isEmpty else { return alphabet.encode(bytes) }
+    package static func string(_ bytes: some Swift::Collection<Byte>, `case`: ASCII.Case) -> String {
+        alphabet(`case`).encode(bytes)
+    }
+
+    @inlinable
+    package static func string<T: FixedWidthInteger>(_ value: T, prefix: String, `case`: ASCII.Case) -> String {
+        let bytes = IETF.RFC.`4648`.BigEndian(value)
+        guard !prefix.isEmpty else { return string(bytes, case: `case`) }
         var text = prefix
-        text.reserveCapacity(prefix.utf8.count + 2 * bytes.count)
-        alphabet.encode(bytes, into: &text)
+        text.reserveCapacity(prefix.utf8.count &+ MemoryLayout<T>.size &* 2)
+        alphabet(`case`).encode(bytes, into: &text)
         return text
     }
 }

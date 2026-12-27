@@ -25,7 +25,7 @@ extension IETF.RFC.`4648`.Base16.Encoder {
         prefix: String = "",
         `case`: ASCII.Case = .upper
     ) -> String {
-        IETF.RFC.`4648`.Base16.string(IETF.RFC.`4648`.BigEndian(value), prefix: prefix, case: `case`)
+        IETF.RFC.`4648`.Base16.string(value, prefix: prefix, case: `case`)
     }
 }
 

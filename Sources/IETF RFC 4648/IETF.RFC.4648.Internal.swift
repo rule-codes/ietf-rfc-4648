@@ -27,7 +27,7 @@ extension IETF.RFC.`4648` {
     ) throws(Failure) {
         try unsafe output.withUnsafeMutableBufferPointer { buffer, count throws(Failure) in
             let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer[count...])
-            count += try unsafe free.withMemoryRebound(to: Byte.self) { free throws(Failure) in
+            count &+= try unsafe free.withMemoryRebound(to: Byte.self) { free throws(Failure) in
                 var octets = unsafe Swift::OutputSpan(buffer: free, initializedCount: 0)
                 try body(&octets)
                 return unsafe octets.finalize(for: free)
