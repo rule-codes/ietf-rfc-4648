@@ -192,6 +192,15 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(encoded == ["00", "04", "VS"])
     }
 
+    @Test func `texts of every byte and of mixed lengths sort as their bytes do`() {
+        let single = (UInt8.min...UInt8.max).map { [$0] }
+        let mixed = (0..<600).map { seed in (0..<(seed % 12)).map { UInt8(truncatingIfNeeded: (seed &* 167 &+ $0 &* 59) >> ($0 % 3)) } }
+        let sorted = (single + mixed).sorted { $0.lexicographicallyPrecedes($1) }
+        let encoded = sorted.map { text(IETF.RFC.`4648`.Base32.Hex.encode(octets($0), padding: .omitted)) }
+
+        #expect(zip(encoded, encoded.dropFirst()).allSatisfy { !$1.utf8.lexicographicallyPrecedes($0.utf8) })
+    }
+
     @Test func `padding can be required or refused`() {
         #expect(IETF.RFC.`4648`.Base32.Hex.decode("CO======", padding: .included) == octets("f"))
         #expect(IETF.RFC.`4648`.Base32.Hex.decode("CO", padding: .included) == nil)

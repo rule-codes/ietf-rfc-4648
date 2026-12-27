@@ -1,0 +1,102 @@
+{
+  "document": "RFC 4648",
+  "shown": [
+    {
+      "clauses": ["section 3.1"],
+      "code": ["IETF.RFC.4648.Base64.Encoder.callAsFunction", "IETF.RFC.4648.Base64.URL.Encoder.callAsFunction", "IETF.RFC.4648.Base32.Encoder.callAsFunction", "IETF.RFC.4648.Base32.Hex.Encoder.callAsFunction", "IETF.RFC.4648.Base16.Wrapper.callAsFunction", "IETF.RFC.4648.Base64.encode", "IETF.RFC.4648.Base64.URL.encode", "IETF.RFC.4648.Base32.encode", "IETF.RFC.4648.Base32.Hex.encode"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/repeated, alternating and seeded patterns agree with Foundation, without line breaks", "IETF.RFC.4648.Base64.URL Tests/no line feed or carriage return is added", "IETF.RFC.4648.Base32 Tests/no line feed or carriage return is added", "IETF.RFC.4648.Base32.Hex Tests/no line feed or carriage return is added", "IETF.RFC.4648.Base16 Tests/no line feed or carriage return is added", "Binary.Base.Alphabet+IETF.RFC.4648 Tests/seeded bytes of every length are written as the definition says, by every route"]
+    },
+    {
+      "clauses": ["section 3.2"],
+      "code": ["IETF.RFC.4648.Base64.encode", "IETF.RFC.4648.Base64.URL.encode", "IETF.RFC.4648.Base32.encode", "IETF.RFC.4648.Base32.Hex.encode", "IETF.RFC.4648.Padding", "IETF.RFC.4648.padding"],
+      "tests": ["IETF.RFC.4648 Tests/the padding character is the equals sign", "IETF.RFC.4648.Base64 Tests/bytes are appended to a buffer, padded as the form asks", "IETF.RFC.4648.Base64 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base64.URL Tests/bytes are appended to a buffer, padded as the form asks", "IETF.RFC.4648.Base64.URL Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32 Tests/bytes are appended to a buffer, padded as the form asks", "IETF.RFC.4648.Base32 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32.Hex Tests/bytes are appended to a buffer, padded as the form asks", "IETF.RFC.4648.Base32.Hex Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base64.URL.Encoder Tests/every way to write base64url pads unless asked otherwise"]
+    },
+    {
+      "clauses": ["section 3.3"],
+      "code": ["IETF.RFC.4648.Base64.decode", "IETF.RFC.4648.Base64.URL.decode", "IETF.RFC.4648.Base32.decode", "IETF.RFC.4648.Base32.Hex.decode", "IETF.RFC.4648.Base16.decode"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base64 Tests/of the ASCII characters exactly those of the alphabet are taken", "IETF.RFC.4648.Base64 Tests/an unqualified decode is a strict one", "IETF.RFC.4648.Base64.URL Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base64.URL Tests/of the ASCII characters exactly those of the alphabet are taken", "IETF.RFC.4648.Base32 Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base32 Tests/of the ASCII characters exactly those of the alphabet are taken, in either case", "IETF.RFC.4648.Base32.Hex Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base32.Hex Tests/of the ASCII characters exactly those of the alphabet are taken, in either case", "IETF.RFC.4648.Base16 Tests/text that is not hex is refused", "IETF.RFC.4648.Base16 Tests/of the ASCII characters exactly those of the alphabet are taken, in either case", "IETF.RFC.4648.Base16 Tests/whitespace is skipped only when asked"]
+    },
+    {
+      "clauses": ["section 3.4"],
+      "code": ["IETF.RFC.4648.Base32.decode"],
+      "tests": ["IETF.RFC.4648.Base32 Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base32 Tests/of the ASCII characters exactly those of the alphabet are taken, in either case"]
+    },
+    {
+      "clauses": ["section 3.5"],
+      "code": ["IETF.RFC.4648.Base64.encode", "IETF.RFC.4648.Base64.URL.encode", "IETF.RFC.4648.Base32.encode", "IETF.RFC.4648.Base32.Hex.encode", "IETF.RFC.4648.Base64.decode", "IETF.RFC.4648.Base64.URL.decode", "IETF.RFC.4648.Base32.decode", "IETF.RFC.4648.Base32.Hex.decode", "IETF.RFC.4648.Strictness"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/strict decoding refuses trailing bits that lenient decoding drops", "IETF.RFC.4648.Base64 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base64.URL Tests/strict decoding refuses trailing bits that lenient decoding drops", "IETF.RFC.4648.Base64.URL Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32 Tests/strict decoding refuses trailing bits that lenient decoding drops", "IETF.RFC.4648.Base32 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32.Hex Tests/strict decoding refuses trailing bits that lenient decoding drops", "IETF.RFC.4648.Base32.Hex Tests/the RFC 4648 section 10 vectors, encoded and decoded"]
+    },
+    {
+      "clauses": ["section 4"],
+      "code": ["IETF.RFC.4648.Base64.encode", "IETF.RFC.4648.Base64.decode"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/the alphabet is the one of the RFC", "IETF.RFC.4648.Base64 Tests/of the ASCII characters exactly those of the alphabet are taken", "IETF.RFC.4648.Base64 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base64 Tests/bytes at the ends of their range are encoded"]
+    },
+    {
+      "clauses": ["section 5"],
+      "code": ["IETF.RFC.4648.Base64.URL.encode", "IETF.RFC.4648.Base64.URL.decode"],
+      "tests": ["IETF.RFC.4648.Base64.URL Tests/the alphabet is the one of the RFC", "IETF.RFC.4648.Base64.URL Tests/of the ASCII characters exactly those of the alphabet are taken", "IETF.RFC.4648.Base64.URL Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base64.URL Tests/bytes at the ends of their range are encoded", "IETF.RFC.4648+Validation Tests/the standard alphabet's plus and slash are invalid in Base64URL"]
+    },
+    {
+      "clauses": ["section 6"],
+      "code": ["IETF.RFC.4648.Base32.encode", "IETF.RFC.4648.Base32.decode"],
+      "tests": ["IETF.RFC.4648.Base32 Tests/the alphabet is the one of the RFC", "IETF.RFC.4648.Base32 Tests/of the ASCII characters exactly those of the alphabet are taken, in either case", "IETF.RFC.4648.Base32 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32 Tests/bytes at the ends of their range are encoded", "IETF.RFC.4648.Base32 Tests/decoding does not depend on case"]
+    },
+    {
+      "clauses": ["section 7"],
+      "code": ["IETF.RFC.4648.Base32.Hex.encode", "IETF.RFC.4648.Base32.Hex.decode"],
+      "tests": ["IETF.RFC.4648.Base32.Hex Tests/the alphabet is the one of the RFC", "IETF.RFC.4648.Base32.Hex Tests/of the ASCII characters exactly those of the alphabet are taken, in either case", "IETF.RFC.4648.Base32.Hex Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32.Hex Tests/bytes at the ends of their range are encoded", "IETF.RFC.4648.Base32.Hex Tests/texts of every byte and of mixed lengths sort as their bytes do"]
+    },
+    {
+      "clauses": ["section 8"],
+      "code": ["IETF.RFC.4648.Base16.encode", "IETF.RFC.4648.Base16.decode"],
+      "tests": ["IETF.RFC.4648.Base16 Tests/the alphabet is the one of the RFC", "IETF.RFC.4648.Base16 Tests/of the ASCII characters exactly those of the alphabet are taken, in either case", "IETF.RFC.4648.Base16 Tests/the RFC 4648 section 10 vectors, in either case", "IETF.RFC.4648.Base16 Tests/every byte is two uppercase digits and decodes back"]
+    },
+    {
+      "clauses": ["section 9"],
+      "code": ["IETF.RFC.4648.Base64.encode", "IETF.RFC.4648.Base32.encode", "IETF.RFC.4648.Base64.decode", "IETF.RFC.4648.Base32.decode"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/the RFC 4648 section 9 examples, written and read", "IETF.RFC.4648.Base32 Tests/bytes at the ends of their range are encoded"]
+    },
+    {
+      "clauses": ["section 10"],
+      "code": ["IETF.RFC.4648.Base64.encode", "IETF.RFC.4648.Base32.encode", "IETF.RFC.4648.Base32.Hex.encode", "IETF.RFC.4648.Base16.encode", "IETF.RFC.4648.Base64.decode", "IETF.RFC.4648.Base32.decode", "IETF.RFC.4648.Base32.Hex.decode", "IETF.RFC.4648.Base16.decode"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32 Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base32.Hex Tests/the RFC 4648 section 10 vectors, encoded and decoded", "IETF.RFC.4648.Base16 Tests/the RFC 4648 section 10 vectors, in either case"]
+    },
+    {
+      "clauses": ["section 12"],
+      "code": ["IETF.RFC.4648.Base64.decode", "IETF.RFC.4648.Base64.URL.decode", "IETF.RFC.4648.Base32.decode", "IETF.RFC.4648.Base32.Hex.decode", "IETF.RFC.4648.Base16.decode"],
+      "tests": ["IETF.RFC.4648.Base64 Tests/a NUL character is refused", "IETF.RFC.4648.Base64.URL Tests/a NUL character is refused", "IETF.RFC.4648.Base32 Tests/a NUL character is refused", "IETF.RFC.4648.Base32.Hex Tests/a NUL character is refused", "IETF.RFC.4648.Base16 Tests/a NUL character is refused", "IETF.RFC.4648.Base64 Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base64.URL Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base32 Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base32.Hex Tests/text that is not the encoding is refused", "IETF.RFC.4648.Base16 Tests/text that is not hex is refused"]
+    }
+  ],
+  "left out": [
+    {
+      "clauses": ["section 1"],
+      "reason": "advice",
+      "why": "It says why the document exists and asks nothing of a program."
+    },
+    {
+      "clauses": ["section 2"],
+      "reason": "advice",
+      "why": "It says how a reader takes words such as MUST in the text."
+    },
+    {
+      "clauses": ["section 3"],
+      "reason": "advice",
+      "why": "One sentence that introduces sections 3.1 to 3.5, which hold the requirements."
+    },
+    {
+      "clauses": ["section 11"],
+      "reason": "advice",
+      "why": "It links to an implementation in C, and says itself that this code is not normative."
+    },
+    {
+      "clauses": ["section 13"],
+      "reason": "advice",
+      "why": "It lists what changed since RFC 3548. What was added stands in sections 7, 9, 10 and 12."
+    },
+    {
+      "clauses": ["section 15"],
+      "reason": "advice",
+      "why": "It is the licence of the text of the document."
+    }
+  ]
+}
