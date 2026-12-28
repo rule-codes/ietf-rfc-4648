@@ -3,24 +3,13 @@ import Binary
 import Cardinal
 import IETF_RFC_4648
 import Ordinal
+import Random
 import Testing
 
 private typealias RFC = IETF.RFC.`4648`
 
 private func refused(_ code: UInt8, at place: Ordinal) -> IETF.RFC.`4648`.Error {
     .character(Byte(bitPattern: code), at: place)
-}
-
-private struct Seeded: RandomNumberGenerator {
-    var state: UInt64
-
-    mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var value = state
-        value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
-        return value ^ (value >> 31)
-    }
 }
 
 private struct Reference {
@@ -190,7 +179,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
 
     @Test(arguments: Form.allCases)
     private func `seeded bytes of every length are written as the definition says, by every route`(form: Form) throws {
-        var random = Seeded(state: 4648)
+        var random = Random.Splitmix64(seed: 4648)
         for length in Self.lengths {
             let raw = (0..<length).map { _ in UInt8.random(in: 0...255, using: &random) }
             let bytes = raw.map(Byte.init(bitPattern:))
@@ -216,7 +205,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
 
     @Test(arguments: Form.allCases)
     private func `seeded text of every length, faults included, is read and refused as the definition says`(form: Form) {
-        var random = Seeded(state: 8610)
+        var random = Random.Splitmix64(seed: 8610)
         let faults = Array("=\n \t!~-+/_a1=".utf8) + [0x0B, 0x0C, 0x00]
         for length in Self.lengths {
             let raw = (0..<length).map { _ in UInt8.random(in: 0...255, using: &random) }
