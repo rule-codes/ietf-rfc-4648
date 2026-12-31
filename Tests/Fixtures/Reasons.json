@@ -1,24 +1,10 @@
 [
   {
-    "place": "Sources/IETF RFC 4648 Foundation Integration/Data+RFC4648.swift init unseen",
-    "digest": "e52fc97f44c88be4-bb37df735002a01a",
-    "claim": "safe",
-    "reason": "Data.init() takes no value, so there is none it can refuse.",
-    "writer": 9828
-  },
-  {
-    "place": "Sources/IETF RFC 4648 Foundation Integration/Data+RFC4648.swift init unseen",
-    "digest": "3ef264d7181fc5f6-bb37df735002a01a",
-    "claim": "safe",
-    "reason": "append(contentsOf:) takes a buffer of any length and copies its bytes. The buffer is the one withUnsafeBytes of the span lends for the length of this call, so it is valid while it is read.",
-    "writer": 9828
-  },
-  {
     "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift init precondition",
-    "digest": "1806a73902732ead-41a009b697e13ba8",
+    "digest": "1806a73902732ead-daa982fb700e8d0b",
     "claim": "safe",
     "reason": "The initializer is internal, and its only callers are the six constants alphabet and lowercase of Base16, Base32, Base32.Hex, Base64 and Base64.URL. Each hands over the 16, 32 or 64 symbols its base asks for, no symbol twice, none in both cases where case is ignored, and none the equals sign, so an alphabet is made of each. No caller hands over a value from outside.",
-    "writer": 9828
+    "writer": 11709
   },
   {
     "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift append unseen",
@@ -29,10 +15,10 @@
   },
   {
     "place": "Sources/IETF RFC 4648/Binary.Base.Alphabet+IETF.RFC.4648.swift read unseen",
-    "digest": "d8ca44c6b2776fb0-c1dedbbd74fc6723",
+    "digest": "be7903803341ad41-c1dedbbd74fc6723",
     "claim": "safe",
     "reason": "Byte and ASCII.Code are each one stored UInt8, so size, stride and alignment are the same, and any buffer of the one, an empty one included, is a buffer of the other. codes is the whole buffer withUnsafeBufferPointer lends for this closure.",
-    "writer": 9828
+    "writer": 11709
   },
   {
     "place": "Sources/IETF RFC 4648/IETF.RFC.4648.BigEndian.swift withContiguousStorageIfAvailable unseen",
@@ -50,17 +36,17 @@
   },
   {
     "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Internal.swift octets unseen",
-    "digest": "3c00c6c764a42d60-20d5c419119ca002",
+    "digest": "c666805544da717e-20d5c419119ca002",
     "claim": "safe",
     "reason": "Byte and ASCII.Code are each one stored UInt8, so size, stride and alignment are the same. free is the part of buffer from count on, and count is the initialized count withUnsafeMutableBufferPointer hands over, which is at most the count of buffer.",
-    "writer": 9828
+    "writer": 11709
   },
   {
     "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Internal.swift octets unseen",
-    "digest": "893d54663939eee7-20d5c419119ca002",
+    "digest": "e90f1fabc40cba0b-20d5c419119ca002",
     "claim": "safe",
     "reason": "finalize(for:) asks for the buffer the span was made of, and octets is made of free two lines above. The function is not public, and its only caller, Binary.Base.Alphabet.write, hands over a body that appends to the span and never puts another in its place.",
-    "writer": 9828
+    "writer": 11709
   },
   {
     "place": "Sources/IETF RFC 4648/IETF.RFC.4648.Octets.swift withContiguousStorageIfAvailable unseen",
