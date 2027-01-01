@@ -17,8 +17,12 @@ let package = Package(
             targets: ["IETF RFC 4648 Foundation Integration"]
         ),
     ],
+    traits: [
+        .trait(name: "Coder", description: "Base64 bytes as coder's Textual, which states their text for every format")
+    ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/standard-library-extensions",
             branch: "main"
@@ -48,6 +52,7 @@ let package = Package(
                 .product(name: "Binary", package: "binary"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
             ],
             swiftSettings: [
                 .enableExperimentalFeature("Lifetimes")
@@ -69,6 +74,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Random", package: "random"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
             ]
         ),
         .testTarget(
