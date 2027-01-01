@@ -177,7 +177,7 @@ private enum Form: CaseIterable, CustomTestStringConvertible {
 @Suite struct `Binary.Base.Alphabet+IETF.RFC.4648 Tests` {
     static let lengths = Array(0...260) + [719, 720, 721, 1025]
 
-    @Test(arguments: Form.allCases)
+    @Test(.tags(.`section 3.1`), arguments: Form.allCases)
     private func `seeded bytes of every length are written as the definition says, by every route`(form: Form) throws {
         var random = Random.Splitmix64(seed: 4648)
         for length in Self.lengths {

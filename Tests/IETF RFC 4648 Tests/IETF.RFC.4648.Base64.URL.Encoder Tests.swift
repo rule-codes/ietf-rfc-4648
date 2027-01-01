@@ -29,7 +29,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(written == expected)
     }
 
-    @Test func `every way to write base64url pads unless asked otherwise`() {
+    @Test(.tags(.`section 3.2`)) func `every way to write base64url pads unless asked otherwise`() {
         let bytes = octets("f")
         let codes: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(bytes)
         var appended: [ASCII.Code] = []

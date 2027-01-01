@@ -12,15 +12,18 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     static let bytes = octets("foob")
     static let encoded = "MZXW6YQ="
 
-    @Test(arguments: [
-        ("", "", ""),
-        ("f", "MY======", "MY"),
-        ("fo", "MZXQ====", "MZXQ"),
-        ("foo", "MZXW6===", "MZXW6"),
-        ("foob", "MZXW6YQ=", "MZXW6YQ"),
-        ("fooba", "MZXW6YTB", "MZXW6YTB"),
-        ("foobar", "MZXW6YTBOI======", "MZXW6YTBOI"),
-    ])
+    @Test(
+        .tags(.`section 3.2`, .`section 3.5`, .`section 6`, .`section 10`),
+        arguments: [
+            ("", "", ""),
+            ("f", "MY======", "MY"),
+            ("fo", "MZXQ====", "MZXQ"),
+            ("foo", "MZXW6===", "MZXW6"),
+            ("foob", "MZXW6YQ=", "MZXW6YQ"),
+            ("fooba", "MZXW6YTB", "MZXW6YTB"),
+            ("foobar", "MZXW6YTBOI======", "MZXW6YTBOI"),
+        ]
+    )
     func `the RFC 4648 section 10 vectors, encoded and decoded`(input: String, padded: String, unpadded: String) {
         let bytes = octets(input)
         let withPadding: [ASCII.Code] = IETF.RFC.`4648`.Base32.encode(bytes, padding: .included)
@@ -31,11 +34,11 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.decode(padded) == bytes)
     }
 
-    @Test func `the alphabet is the one of the RFC`() {
+    @Test(.tags(.`section 6`)) func `the alphabet is the one of the RFC`() {
         #expect(IETF.RFC.`4648`.Base32.alphabet.symbols == [Byte](utf8: "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"))
     }
 
-    @Test func `bytes are appended to a buffer, padded as the form asks`() {
+    @Test(.tags(.`section 3.2`)) func `bytes are appended to a buffer, padded as the form asks`() {
         var buffer: [ASCII.Code] = []
         IETF.RFC.`4648`.Base32.encode(Self.bytes, into: &buffer)
 
@@ -104,7 +107,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect("!!!!".base32.decoded() == nil)
     }
 
-    @Test(arguments: ["mzxw6===", "MzXw6===", "mZxW6==="])
+    @Test(.tags(.`section 6`), arguments: ["mzxw6===", "MzXw6===", "mZxW6==="])
     func `decoding does not depend on case`(input: String) {
         #expect(IETF.RFC.`4648`.Base32.decode(input) == octets("foo"))
     }
@@ -115,9 +118,12 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.decode(input) == nil)
     }
 
-    @Test(arguments: [
-        ("AB======", "AA======", 1), ("AAAB====", "AAAA====", 2), ("AAAAB===", "AAAAA===", 3), ("AAAAAAB=", "AAAAAAA=", 4),
-    ])
+    @Test(
+        .tags(.`section 3.5`),
+        arguments: [
+            ("AB======", "AA======", 1), ("AAAB====", "AAAA====", 2), ("AAAAB===", "AAAAA===", 3), ("AAAAAAB=", "AAAAAAA=", 4),
+        ]
+    )
     func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
         let zeros = octets([UInt8](repeating: 0, count: count))
 
@@ -126,28 +132,31 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.decode(canonical, strictness: .strict) == zeros)
     }
 
-    @Test func `no line feed or carriage return is added`() {
+    @Test(.tags(.`section 3.1`)) func `no line feed or carriage return is added`() {
         let encoded = String.base32(octets((0..<4000).map { UInt8($0 % 256) }))
 
         #expect(encoded.utf8.count > 4000)
         #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
     }
 
-    @Test(arguments: ["\u{0}", "\u{0}MZXW6YTB", "MZXW6YTB\u{0}", "MZXW\u{0}YTB", "MZXW6YTB\u{0}OI======", "MY\u{0}=====", "MY======\u{0}"])
+    @Test(.tags(.`section 12`), arguments: ["\u{0}", "\u{0}MZXW6YTB", "MZXW6YTB\u{0}", "MZXW\u{0}YTB", "MZXW6YTB\u{0}OI======", "MY\u{0}=====", "MY======\u{0}"])
     func `a NUL character is refused`(input: String) throws {
         #expect(IETF.RFC.`4648`.Base32.decode(input) == nil)
         #expect(IETF.RFC.`4648`.Base32.decode(input, strictness: .lenient) == nil)
         #expect(IETF.RFC.`4648`.Base32.decode(try codes(input)) == nil)
     }
 
-    @Test func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
+    @Test(.tags(.`section 3.3`, .`section 3.4`, .`section 6`)) func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
         let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
             .filter { IETF.RFC.`4648`.Base32.decode($0 + "AAAAAAA") != nil }
 
         #expect(Set(taken) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz234567".map { String($0) }))
     }
 
-    @Test(arguments: ["MZXW0===", "MZXW1===", "MZXW8===", "MZXW9===", "M", "MZX", "MZXW6Y", "MZXW!@#$", "========", "MY======X", "MY======MZXQ====", "MZXW6YTB========"])
+    @Test(
+        .tags(.`section 3.3`, .`section 3.4`, .`section 12`),
+        arguments: ["MZXW0===", "MZXW1===", "MZXW8===", "MZXW9===", "M", "MZX", "MZXW6Y", "MZXW!@#$", "========", "MY======X", "MY======MZXQ====", "MZXW6YTB========"]
+    )
     func `text that is not the encoding is refused`(input: String) {
         #expect(IETF.RFC.`4648`.Base32.decode(input) == nil)
     }
@@ -164,12 +173,15 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.decode(unpadded) == bytes)
     }
 
-    @Test(arguments: [
-        ([0x00, 0x00, 0x00, 0x00, 0x00] as [UInt8], "AAAAAAAA"),
-        ([0x00, 0x01, 0x02, 0x03, 0x04] as [UInt8], "AAAQEAYE"),
-        ([0xFF, 0xFF, 0xFF, 0xFF, 0xFF] as [UInt8], "77777777"),
-        ([0x00, 0xFF, 0x80, 0x7F] as [UInt8], "AD7YA7Y="),
-    ])
+    @Test(
+        .tags(.`section 6`, .`section 9`),
+        arguments: [
+            ([0x00, 0x00, 0x00, 0x00, 0x00] as [UInt8], "AAAAAAAA"),
+            ([0x00, 0x01, 0x02, 0x03, 0x04] as [UInt8], "AAAQEAYE"),
+            ([0xFF, 0xFF, 0xFF, 0xFF, 0xFF] as [UInt8], "77777777"),
+            ([0x00, 0xFF, 0x80, 0x7F] as [UInt8], "AD7YA7Y="),
+        ]
+    )
     func `bytes at the ends of their range are encoded`(values: [UInt8], expected: String) {
         let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base32.encode(octets(values))
 

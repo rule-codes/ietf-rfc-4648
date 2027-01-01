@@ -12,15 +12,18 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     static let bytes = octets("foob")
     static let encoded = "Zm9vYg=="
 
-    @Test(arguments: [
-        ("", "", ""),
-        ("f", "Zg==", "Zg"),
-        ("fo", "Zm8=", "Zm8"),
-        ("foo", "Zm9v", "Zm9v"),
-        ("foob", "Zm9vYg==", "Zm9vYg"),
-        ("fooba", "Zm9vYmE=", "Zm9vYmE"),
-        ("foobar", "Zm9vYmFy", "Zm9vYmFy"),
-    ])
+    @Test(
+        .tags(.`section 3.2`, .`section 3.5`, .`section 5`),
+        arguments: [
+            ("", "", ""),
+            ("f", "Zg==", "Zg"),
+            ("fo", "Zm8=", "Zm8"),
+            ("foo", "Zm9v", "Zm9v"),
+            ("foob", "Zm9vYg==", "Zm9vYg"),
+            ("fooba", "Zm9vYmE=", "Zm9vYmE"),
+            ("foobar", "Zm9vYmFy", "Zm9vYmFy"),
+        ]
+    )
     func `the RFC 4648 section 10 vectors, encoded and decoded`(input: String, padded: String, unpadded: String) {
         let bytes = octets(input)
         let withPadding: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(bytes, padding: .included)
@@ -31,11 +34,11 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.URL.decode(padded) == bytes)
     }
 
-    @Test func `the alphabet is the one of the RFC`() {
+    @Test(.tags(.`section 5`)) func `the alphabet is the one of the RFC`() {
         #expect(IETF.RFC.`4648`.Base64.URL.alphabet.symbols == [Byte](utf8: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"))
     }
 
-    @Test func `bytes are appended to a buffer, padded as the form asks`() {
+    @Test(.tags(.`section 3.2`)) func `bytes are appended to a buffer, padded as the form asks`() {
         var buffer: [ASCII.Code] = []
         IETF.RFC.`4648`.Base64.URL.encode(Self.bytes, into: &buffer)
 
@@ -110,7 +113,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == nil)
     }
 
-    @Test(arguments: ["Zg=", "Zg===", "Zm8==", "Zm9v=", "Zm9vYg=", "=", "Z", "Zm9vY", "++__", "//__", "Zg+A", "Zg/A", "Zm9v!", "Zm9v!!!!", "Zm9vé"])
+    @Test(.tags(.`section 3.3`, .`section 12`), arguments: ["Zg=", "Zg===", "Zm8==", "Zm9v=", "Zm9vYg=", "=", "Z", "Zm9vY", "++__", "//__", "Zg+A", "Zg/A", "Zm9v!", "Zm9v!!!!", "Zm9vé"])
     func `text that is not the encoding is refused`(input: String) {
         #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == nil)
     }
@@ -132,14 +135,14 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.URL.decode(encoded) == header)
     }
 
-    @Test func `no line feed or carriage return is added`() {
+    @Test(.tags(.`section 3.1`)) func `no line feed or carriage return is added`() {
         let encoded = String.base64.url(octets((0..<4000).map { UInt8($0 % 256) }))
 
         #expect(encoded.utf8.count > 4000)
         #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
     }
 
-    @Test(arguments: [("AB==", "AA==", 1), ("AAB=", "AAA=", 2)])
+    @Test(.tags(.`section 3.5`), arguments: [("AB==", "AA==", 1), ("AAB=", "AAA=", 2)])
     func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
         let zeros = octets([UInt8](repeating: 0, count: count))
 
@@ -148,27 +151,30 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base64.URL.decode(canonical, strictness: .strict) == zeros)
     }
 
-    @Test(arguments: ["\u{0}", "\u{0}Zm9v", "Zm9v\u{0}", "Zm\u{0}v", "Zm9v\u{0}YmFy", "Zg\u{0}=", "Zg==\u{0}"])
+    @Test(.tags(.`section 12`), arguments: ["\u{0}", "\u{0}Zm9v", "Zm9v\u{0}", "Zm\u{0}v", "Zm9v\u{0}YmFy", "Zg\u{0}=", "Zg==\u{0}"])
     func `a NUL character is refused`(input: String) throws {
         #expect(IETF.RFC.`4648`.Base64.URL.decode(input) == nil)
         #expect(IETF.RFC.`4648`.Base64.URL.decode(input, strictness: .lenient) == nil)
         #expect(IETF.RFC.`4648`.Base64.URL.decode(try codes(input)) == nil)
     }
 
-    @Test func `of the ASCII characters exactly those of the alphabet are taken`() {
+    @Test(.tags(.`section 3.3`, .`section 5`)) func `of the ASCII characters exactly those of the alphabet are taken`() {
         let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
             .filter { IETF.RFC.`4648`.Base64.URL.decode($0 + "AAA") != nil }
 
         #expect(Set(taken) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".map { String($0) }))
     }
 
-    @Test(arguments: [
-        ([0x00, 0x00, 0x00] as [UInt8], "AAAA"),
-        ([0xFB, 0xEF, 0xFF] as [UInt8], "--__"),
-        ([0xFF, 0xFF] as [UInt8], "__8="),
-        ([0x00, 0xFF, 0x80, 0x7F, 0x3E, 0x3F] as [UInt8], "AP-Afz4_"),
-        ([0xFF, 0xEF, 0xFF, 0xEF] as [UInt8], "_-__7w=="),
-    ])
+    @Test(
+        .tags(.`section 5`),
+        arguments: [
+            ([0x00, 0x00, 0x00] as [UInt8], "AAAA"),
+            ([0xFB, 0xEF, 0xFF] as [UInt8], "--__"),
+            ([0xFF, 0xFF] as [UInt8], "__8="),
+            ([0x00, 0xFF, 0x80, 0x7F, 0x3E, 0x3F] as [UInt8], "AP-Afz4_"),
+            ([0xFF, 0xEF, 0xFF, 0xEF] as [UInt8], "_-__7w=="),
+        ]
+    )
     func `bytes at the ends of their range are encoded`(values: [UInt8], expected: String) {
         let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base64.URL.encode(octets(values))
 

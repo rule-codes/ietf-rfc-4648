@@ -23,7 +23,7 @@ import Testing
         #expect(text.base64URL.isValid)
     }
 
-    @Test(arguments: ["!@#$", "A+B/C"])
+    @Test(.tags(.`section 5`), arguments: ["!@#$", "A+B/C"])
     func `the standard alphabet's plus and slash are invalid in Base64URL`(text: String) {
         #expect(IETF.RFC.`4648`.Base64.URL.isValid(text) == false)
         #expect(text.base64URL.isValid == false)

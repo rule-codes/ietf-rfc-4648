@@ -63,10 +63,13 @@ private struct Narrow<let bits: Int>: FixedWidthInteger, UnsignedInteger {
     static let bytes = octets("foob")
     static let encoded = "666F6F62"
 
-    @Test(arguments: [
-        ("", "", ""), ("f", "66", "66"), ("fo", "666f", "666F"), ("foo", "666f6f", "666F6F"),
-        ("foob", "666f6f62", "666F6F62"), ("fooba", "666f6f6261", "666F6F6261"), ("foobar", "666f6f626172", "666F6F626172"),
-    ])
+    @Test(
+        .tags(.`section 8`, .`section 10`),
+        arguments: [
+            ("", "", ""), ("f", "66", "66"), ("fo", "666f", "666F"), ("foo", "666f6f", "666F6F"),
+            ("foob", "666f6f62", "666F6F62"), ("fooba", "666f6f6261", "666F6F6261"), ("foobar", "666f6f626172", "666F6F626172"),
+        ]
+    )
     func `the RFC 4648 section 10 vectors, in either case`(input: String, lower: String, upper: String) throws {
         let bytes = octets(input)
         let lowercase: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(bytes, case: .lower)
@@ -78,11 +81,11 @@ private struct Narrow<let bits: Int>: FixedWidthInteger, UnsignedInteger {
         #expect(IETF.RFC.`4648`.Base16.decode(upper) == bytes)
     }
 
-    @Test func `the alphabet is the one of the RFC`() {
+    @Test(.tags(.`section 8`)) func `the alphabet is the one of the RFC`() {
         #expect(IETF.RFC.`4648`.Base16.alphabet.symbols == [Byte](utf8: "0123456789ABCDEF"))
     }
 
-    @Test func `every byte is two uppercase digits and decodes back`() {
+    @Test(.tags(.`section 8`)) func `every byte is two uppercase digits and decodes back`() {
         let all = (UInt8.min...UInt8.max).map(Byte.init(bitPattern:))
         let encoded = all.hex()
 
@@ -146,7 +149,7 @@ private struct Narrow<let bits: Int>: FixedWidthInteger, UnsignedInteger {
         #expect(IETF.RFC.`4648`.Base16.decode(try codes(input), prefix: .accepted, strictness: .lenient) == octets([0xDE, 0xAD]))
     }
 
-    @Test(arguments: ["6", "666", "6g", "g6", "66=", "66==", "0x6", "0 12", "0", "66-6F", "é6", "GGGG", "FF!!", "#FF5733"])
+    @Test(.tags(.`section 3.3`, .`section 12`), arguments: ["6", "666", "6g", "g6", "66=", "66==", "0x6", "0 12", "0", "66-6F", "é6", "GGGG", "FF!!", "#FF5733"])
     func `text that is not hex is refused`(input: String) {
         #expect(IETF.RFC.`4648`.Base16.decode(input) == nil)
     }
@@ -186,28 +189,28 @@ private struct Narrow<let bits: Int>: FixedWidthInteger, UnsignedInteger {
         #expect(IETF.RFC.`4648`.Base16.decode("é", prefix: .accepted) == nil)
     }
 
-    @Test func `no line feed or carriage return is added`() {
+    @Test(.tags(.`section 3.1`)) func `no line feed or carriage return is added`() {
         let encoded = octets((0..<4000).map { UInt8($0 % 256) }).hex()
 
         #expect(encoded.utf8.count == 8000)
         #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
     }
 
-    @Test(arguments: ["\u{0}", "\u{0}666F", "666F\u{0}", "66\u{0}6F", "6\u{0}", "0x\u{0}66"])
+    @Test(.tags(.`section 12`), arguments: ["\u{0}", "\u{0}666F", "666F\u{0}", "66\u{0}6F", "6\u{0}", "0x\u{0}66"])
     func `a NUL character is refused`(input: String) throws {
         #expect(IETF.RFC.`4648`.Base16.decode(input, prefix: .accepted) == nil)
         #expect(IETF.RFC.`4648`.Base16.decode(input, prefix: .accepted, strictness: .lenient) == nil)
         #expect(IETF.RFC.`4648`.Base16.decode(try codes(input), prefix: .accepted) == nil)
     }
 
-    @Test func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
+    @Test(.tags(.`section 3.3`, .`section 8`)) func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
         let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
             .filter { IETF.RFC.`4648`.Base16.decode($0 + "0") != nil }
 
         #expect(Set(taken) == Set("0123456789ABCDEFabcdef".map { String($0) }))
     }
 
-    @Test(arguments: ["DE AD", "DE\nAD", " DEAD", "DEAD\n"])
+    @Test(.tags(.`section 3.3`), arguments: ["DE AD", "DE\nAD", " DEAD", "DEAD\n"])
     func `whitespace is skipped only when asked`(input: String) {
         #expect(IETF.RFC.`4648`.Base16.decode(input) == nil)
         #expect(input.hex.decoded() == nil)

@@ -12,15 +12,18 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
     static let bytes = octets("foob")
     static let encoded = "CPNMUOG="
 
-    @Test(arguments: [
-        ("", "", ""),
-        ("f", "CO======", "CO"),
-        ("fo", "CPNG====", "CPNG"),
-        ("foo", "CPNMU===", "CPNMU"),
-        ("foob", "CPNMUOG=", "CPNMUOG"),
-        ("fooba", "CPNMUOJ1", "CPNMUOJ1"),
-        ("foobar", "CPNMUOJ1E8======", "CPNMUOJ1E8"),
-    ])
+    @Test(
+        .tags(.`section 3.2`, .`section 3.5`, .`section 7`, .`section 10`),
+        arguments: [
+            ("", "", ""),
+            ("f", "CO======", "CO"),
+            ("fo", "CPNG====", "CPNG"),
+            ("foo", "CPNMU===", "CPNMU"),
+            ("foob", "CPNMUOG=", "CPNMUOG"),
+            ("fooba", "CPNMUOJ1", "CPNMUOJ1"),
+            ("foobar", "CPNMUOJ1E8======", "CPNMUOJ1E8"),
+        ]
+    )
     func `the RFC 4648 section 10 vectors, encoded and decoded`(input: String, padded: String, unpadded: String) {
         let bytes = octets(input)
         let withPadding: [ASCII.Code] = IETF.RFC.`4648`.Base32.Hex.encode(bytes, padding: .included)
@@ -31,11 +34,11 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(padded) == bytes)
     }
 
-    @Test func `the alphabet is the one of the RFC`() {
+    @Test(.tags(.`section 7`)) func `the alphabet is the one of the RFC`() {
         #expect(IETF.RFC.`4648`.Base32.Hex.alphabet.symbols == [Byte](utf8: "0123456789ABCDEFGHIJKLMNOPQRSTUV"))
     }
 
-    @Test func `bytes are appended to a buffer, padded as the form asks`() {
+    @Test(.tags(.`section 3.2`)) func `bytes are appended to a buffer, padded as the form asks`() {
         var buffer: [ASCII.Code] = []
         IETF.RFC.`4648`.Base32.Hex.encode(Self.bytes, into: &buffer)
 
@@ -115,9 +118,12 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(input) == nil)
     }
 
-    @Test(arguments: [
-        ("01======", "00======", 1), ("0001====", "0000====", 2), ("00001===", "00000===", 3), ("0000001=", "0000000=", 4),
-    ])
+    @Test(
+        .tags(.`section 3.5`),
+        arguments: [
+            ("01======", "00======", 1), ("0001====", "0000====", 2), ("00001===", "00000===", 3), ("0000001=", "0000000=", 4),
+        ]
+    )
     func `strict decoding refuses trailing bits that lenient decoding drops`(input: String, canonical: String, count: Int) {
         let zeros = octets([UInt8](repeating: 0, count: count))
 
@@ -126,28 +132,28 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(canonical, strictness: .strict) == zeros)
     }
 
-    @Test func `no line feed or carriage return is added`() {
+    @Test(.tags(.`section 3.1`)) func `no line feed or carriage return is added`() {
         let encoded = String.base32.hex(octets((0..<4000).map { UInt8($0 % 256) }))
 
         #expect(encoded.utf8.count > 4000)
         #expect(encoded.utf8.allSatisfy { $0 != 0x0A && $0 != 0x0D })
     }
 
-    @Test(arguments: ["\u{0}", "\u{0}CPNMUOJ1", "CPNMUOJ1\u{0}", "CPNM\u{0}OJ1", "CPNMUOJ1\u{0}E8======", "CO\u{0}=====", "CO======\u{0}"])
+    @Test(.tags(.`section 12`), arguments: ["\u{0}", "\u{0}CPNMUOJ1", "CPNMUOJ1\u{0}", "CPNM\u{0}OJ1", "CPNMUOJ1\u{0}E8======", "CO\u{0}=====", "CO======\u{0}"])
     func `a NUL character is refused`(input: String) throws {
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(input) == nil)
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(input, strictness: .lenient) == nil)
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(try codes(input)) == nil)
     }
 
-    @Test func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
+    @Test(.tags(.`section 3.3`, .`section 7`)) func `of the ASCII characters exactly those of the alphabet are taken, in either case`() {
         let taken = (0..<128).map { String(Unicode.Scalar(UInt8($0))) }
             .filter { IETF.RFC.`4648`.Base32.Hex.decode($0 + "0000000") != nil }
 
         #expect(Set(taken) == Set("0123456789ABCDEFGHIJKLMNOPQRSTUVabcdefghijklmnopqrstuv".map { String($0) }))
     }
 
-    @Test(arguments: ["CPNMW===", "CPNMZ===", "C", "CPNM!@#$", "========", "CO======X", "CO======CPNG====", "CPNMUOJ1========"])
+    @Test(.tags(.`section 3.3`, .`section 12`), arguments: ["CPNMW===", "CPNMZ===", "C", "CPNM!@#$", "========", "CO======X", "CO======CPNG====", "CPNMUOJ1========"])
     func `text that is not the encoding is refused`(input: String) {
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(input) == nil)
     }
@@ -164,12 +170,15 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(IETF.RFC.`4648`.Base32.Hex.decode(unpadded) == bytes)
     }
 
-    @Test(arguments: [
-        ([0x00, 0x00, 0x00, 0x00, 0x00] as [UInt8], "00000000"),
-        ([0x00, 0x01, 0x02, 0x03, 0x04] as [UInt8], "000G40O4"),
-        ([0xFF, 0xFF, 0xFF, 0xFF, 0xFF] as [UInt8], "VVVVVVVV"),
-        ([0x00, 0xFF, 0x80, 0x7F] as [UInt8], "03VO0VO="),
-    ])
+    @Test(
+        .tags(.`section 7`),
+        arguments: [
+            ([0x00, 0x00, 0x00, 0x00, 0x00] as [UInt8], "00000000"),
+            ([0x00, 0x01, 0x02, 0x03, 0x04] as [UInt8], "000G40O4"),
+            ([0xFF, 0xFF, 0xFF, 0xFF, 0xFF] as [UInt8], "VVVVVVVV"),
+            ([0x00, 0xFF, 0x80, 0x7F] as [UInt8], "03VO0VO="),
+        ]
+    )
     func `bytes at the ends of their range are encoded`(values: [UInt8], expected: String) {
         let encoded: [ASCII.Code] = IETF.RFC.`4648`.Base32.Hex.encode(octets(values))
 
@@ -192,7 +201,7 @@ private func text(_ codes: [ASCII.Code]) -> String { String(decoding: codes.map(
         #expect(encoded == ["00", "04", "VS"])
     }
 
-    @Test func `texts of every byte and of mixed lengths sort as their bytes do`() {
+    @Test(.tags(.`section 7`)) func `texts of every byte and of mixed lengths sort as their bytes do`() {
         let single = (UInt8.min...UInt8.max).map { [$0] }
         let mixed = (0..<600).map { seed in (0..<(seed % 12)).map { UInt8(truncatingIfNeeded: (seed &* 167 &+ $0 &* 59) >> ($0 % 3)) } }
         let sorted = (single + mixed).sorted { $0.lexicographicallyPrecedes($1) }
